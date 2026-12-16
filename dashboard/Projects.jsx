@@ -28,7 +28,7 @@ export default function Projects({ onPublish }) {
   function removeSample(sampleId) {
     const next = Array.from(new Set([...hiddenIds, sampleId]))
     setHiddenIds(next)
-    api('/api/studio/content/' + encodeURIComponent('work.hiddenSampleIds'), jsonBody('PUT', { value: JSON.stringify(next) }))
+    api('/api/studio/content', jsonBody('PUT', { key: 'work.hiddenSampleIds', value: JSON.stringify(next) }))
       .then(() => onPublish?.('Sample project removed.'))
       .catch(err => setError(err.message))
   }
@@ -36,7 +36,7 @@ export default function Projects({ onPublish }) {
   function toggleSamples() {
     const next = !hideSamples
     setHideSamples(next)
-    api('/api/studio/content/' + encodeURIComponent('work.hideSampleProjects'), jsonBody('PUT', { value: String(next) }))
+    api('/api/studio/content', jsonBody('PUT', { key: 'work.hideSampleProjects', value: String(next) }))
       .then(() => onPublish?.(next ? 'Sample projects hidden.' : 'Sample projects shown.'))
       .catch(err => setError(err.message))
   }
