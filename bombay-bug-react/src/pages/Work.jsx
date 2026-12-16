@@ -26,6 +26,18 @@ export default function Work() {
   const selectedIndustry = searchParams.get('industry') || ''
   const selectedService = searchParams.get('service') || ''
 
+  const industries = useMemo(() => {
+    const base = hideSamples ? [] : WORK_INDUSTRIES
+    const custom = studioProjects.map(p => p.industry).filter(Boolean)
+    return Array.from(new Set([...base, ...custom]))
+  }, [studioProjects, hideSamples])
+
+  const categories = useMemo(() => {
+    const base = hideSamples ? [] : WORK_CATEGORIES
+    const custom = studioProjects.flatMap(p => p.categories || []).filter(Boolean)
+    return Array.from(new Set([...base, ...custom]))
+  }, [studioProjects, hideSamples])
+
   const filteredProjects = useMemo(() => {
     const base = hideSamples ? [] : WORK_PROJECTS
     const all = [...studioProjects, ...base]
@@ -130,7 +142,7 @@ export default function Work() {
             <div className={`website-work-industry${openDropdown === 'industry' ? ' open' : ''}`}>
               <div className="ww-list-wrap w-dyn-list">
                 <div role="list" className="ww-list-listing w-dyn-items">
-                  {WORK_INDUSTRIES.map((ind) => (
+                  {industries.map((ind) => (
                     <div key={ind} role="listitem" className="ww-list-item w-dyn-item">
                       <button
                         type="button"
@@ -148,7 +160,7 @@ export default function Work() {
             <div className={`website-work-cat${openDropdown === 'service' ? ' open' : ''}`}>
               <div className="ww-list-wrap w-dyn-list">
                 <div role="list" className="ww-list-listing w-dyn-items">
-                  {WORK_CATEGORIES.map((cat) => (
+                  {categories.map((cat) => (
                     <div key={cat} role="listitem" className="ww-list-item w-dyn-item">
                       <button
                         type="button"

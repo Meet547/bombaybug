@@ -26,7 +26,7 @@ export default function Projects({ onPublish }) {
   function toggleSamples() {
     const next = !hideSamples
     setHideSamples(next)
-    api('/api/studio/content/' + encodeURIComponent('work.hideSampleProjects'), jsonBody({ value: String(next) }, 'PUT'))
+    api('/api/studio/content/' + encodeURIComponent('work.hideSampleProjects'), jsonBody('PUT', { value: String(next) }))
       .then(() => onPublish?.(next ? 'Sample projects hidden.' : 'Sample projects shown.'))
       .catch(err => setError(err.message))
   }
@@ -187,15 +187,56 @@ function ProjectEditor({ project, onSave, onClose }) {
       <div className="field-label"><label htmlFor={id + '-details'}>Full case study (optional)</label>
         <textarea id={id + '-details'} rows={4} maxLength={PROJECT_LIMITS.details} value={draft.details} onChange={event => update('details', event.target.value)} disabled={locked} />
       </div>
-      <div className="field-label"><label htmlFor={id + '-industry'}>Industry</label>
-        <select id={id + '-industry'} required value={draft.industry} disabled={locked} onChange={event => update('industry', event.target.value)}>
-          <option value="">Choose an industry</option>{WORK_INDUSTRIES.map(value => <option key={value}>{value}</option>)}
-        </select>
+      <div className="field-label"><label htmlFor={id + '-industry'}>Industry (choose or type custom)</label>
+        <input
+          id={id + '-industry'}
+          list={id + '-industry-list'}
+          required
+          maxLength={60}
+          placeholder="e.g. Healthcare, SaaS, Food & Beverage"
+          value={draft.industry}
+          disabled={locked}
+          onChange={event => update('industry', event.target.value)}
+        />
+        <datalist id={id + '-industry-list'}>
+          {WORK_INDUSTRIES.map(value => <option key={value} value={value} />)}
+        </datalist>
       </div>
-      <fieldset className="project-services" disabled={locked}><legend>Services</legend>
+      <fieldset className="project-services" disabled={locked}><legend>Services / Categories</legend>
         {WORK_CATEGORIES.map(category => <label key={category}>
           <input type="checkbox" checked={draft.categories.includes(category)} onChange={() => toggleCategory(category)} /> {category}
         </label>)}
+        {draft.categories.filter(c => !WORK_CATEGORIES.includes(c)).map(custom => (
+          <label key={custom}>
+            <input type="checkbox" checked onChange={() => toggleCategory(custom)} /> {custom}
+          </label>
+        ))}
+        <div style={{ display: 'flex', gap: 8, marginTop: 8, gridColumn: '1 / -1' }}>
+          <input
+            type="text"
+            placeholder="Add custom category..."
+            maxLength={60}
+            onKeyDown={event => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                const val = event.currentTarget.value.trim()
+                if (val && !draft.categories.includes(val)) toggleCategory(val)
+                event.currentTarget.value = ''
+              }
+            }}
+            id={id + '-custom-cat'}
+          />
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => {
+              const input = document.getElementById(id + '-custom-cat')
+              const val = input?.value.trim()
+              if (val && !draft.categories.includes(val)) toggleCategory(val)
+              if (input) input.value = ''
+            }}
+          >Add</button>
+        </div>
       </fieldset>
       <div className="field-label"><label htmlFor={id + '-link'}>Live project URL (optional)</label>
         <input id={id + '-link'} type="url" maxLength={PROJECT_LIMITS.externalHref} value={draft.externalHref} onChange={event => update('externalHref', event.target.value)} placeholder="https://" disabled={locked} />

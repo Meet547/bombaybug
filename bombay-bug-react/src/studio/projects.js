@@ -12,9 +12,9 @@ export function projectProblem(project) {
       return 'One of the project fields is too long or invalid.'
     }
   }
-  if (!WORK_INDUSTRIES.includes(project.industry)) return 'Choose an industry.'
-  if (!Array.isArray(project.categories) || !project.categories.length || project.categories.length > WORK_CATEGORIES.length ||
-      project.categories.some(category => !WORK_CATEGORIES.includes(category))) return 'Choose at least one service.'
+  if (typeof project.industry !== 'string' || !project.industry.trim() || project.industry.length > 60) return 'Choose or enter an industry.'
+  if (!Array.isArray(project.categories) || !project.categories.length || project.categories.length > 8 ||
+      project.categories.some(category => typeof category !== 'string' || !category.trim() || category.length > 60)) return 'Choose or add at least one service/category.'
   if (project.externalHref.trim()) {
     try {
       const url = new URL(project.externalHref.trim())
