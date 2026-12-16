@@ -156,7 +156,8 @@ export function watchSiteSettings() {
   window.setInterval(() => { if (!document.hidden) void loadSiteSettings() }, 30_000)
 }
 
-export function imageReplacement(src, settings) {
+export function imageReplacement(src, settings, slot) {
+  if (slot && settings?.[slot]) return settings[slot]
   return src ? settings[mediaKey(src)] : undefined
 }
 
@@ -164,8 +165,8 @@ export function siteFont(role, fallback) {
   return fontFamily(role, fonts[role]) || fallback
 }
 
-export function SiteImage({ src, srcSet, sizes, onError, ...props }) {
-  const replacement = imageReplacement(src, useImageSettings())
+export function SiteImage({ slot, src, srcSet, sizes, onError, ...props }) {
+  const replacement = imageReplacement(src, useImageSettings(), slot)
   const [failed, setFailed] = useState('')
   const useReplacement = replacement && replacement !== failed
   return <img

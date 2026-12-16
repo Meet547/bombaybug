@@ -78,7 +78,7 @@ export default function About() {
             <div className="about-hero-images" data-bb-reveal="fade">
               <SiteImage className="image-116" src={`${artworkPath}/680371591c79797678a8600b_Tape (2) 1 (2).webp`} alt="" />
               <div className="abput-hero-scroll">
-                <SiteImage className="abput-hero-scroll-img" src={`${artworkPath}/Bombaytimes-1600.jpg`} alt="Bombay Times newspaper project" fetchPriority="high" />
+                <SiteImage slot="about-hero-bombay-times" className="abput-hero-scroll-img" src={`${artworkPath}/Bombaytimes-1600.jpg`} alt="Bombay Times newspaper project" fetchPriority="high" />
               </div>
             </div>
             <div className="about-hero-contents" data-bb-reveal="bottom">
@@ -100,7 +100,7 @@ export default function About() {
               ['/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/LagarSS-500.webp', 'Lagar Wine Yard project'],
               ['/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/AyushPalkarCC-1600.webp', 'Ayush Palkar project'],
               ['/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/BridgeBeautyCC-1600.webp', 'Bridge Beauty project'],
-            ].map(([src, alt], i) => <figure className={`bb-about-collage-card bb-about-collage-card-${i + 1}`} key={src} data-bb-reveal=""><SiteImage src={src} alt={alt} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></figure>)}
+            ].map(([src, alt], i) => <figure className={`bb-about-collage-card bb-about-collage-card-${i + 1}`} key={src} data-bb-reveal=""><SiteImage slot={`about-collage-${i + 1}`} src={src} alt={alt} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></figure>)}
           </div>
         </div>
       </section>
