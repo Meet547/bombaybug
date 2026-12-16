@@ -78,8 +78,8 @@ export default function WorkProject() {
   }
 
   const titleWords = String(project.title || '').trim().split(/\s+/)
-  const firstWord = titleWords[0] || ''
-  const restWords = titleWords.slice(1).join(' ')
+  const lastWord = titleWords.length > 1 ? titleWords.pop() : ''
+  const leadWords = titleWords.join(' ')
   const coverSrc = mediaUrl(project.cover) || mediaUrl(project.img) || mediaUrl(project.image)
   const coverAlt = project.cover?.alt || project.title
   const gallery = Array.isArray(project.gallery) ? project.gallery : []
@@ -90,44 +90,51 @@ export default function WorkProject() {
 
   return (
     <article ref={pageRef} className="work-project-page" style={{ background: '#0a221d', color: '#f6f2eb' }}>
-      <header style={{ padding: '140px 5vw 64px', maxWidth: 1280, margin: '0 auto' }}>
-        <div data-reveal="fade" style={{ marginBottom: 24, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-          <Link to="/work" style={{ color: '#c4d88c', textDecoration: 'none', fontSize: 14, letterSpacing: '0.04em' }}>
-            ← All Work
-          </Link>
-          {project.industry && (
-            <span style={{ fontSize: 13, padding: '4px 12px', borderRadius: 999, border: '1px solid rgba(246,242,235,0.2)' }}>
-              {project.industry}
-            </span>
+      <header style={{ padding: '148px 5vw 48px', maxWidth: 1320, margin: '0 auto' }}>
+        <h1 data-reveal="up" style={{ fontSize: 'clamp(3.2rem, 8vw, 6.8rem)', lineHeight: 0.94, letterSpacing: '-0.03em', margin: '0 0 28px', fontWeight: 700 }}>
+          <span>{leadWords}</span>
+          {lastWord && (
+            <>
+              <br />
+              <em style={{ fontFamily: 'var(--font-serif, Georgia, serif)', fontWeight: 400, fontStyle: 'italic', color: '#c4d88c' }}>
+                {lastWord}
+              </em>
+            </>
           )}
-          {(project.categories || []).map((cat) => (
-            <span key={cat} style={{ fontSize: 13, padding: '4px 12px', borderRadius: 999, background: 'rgba(196,216,140,0.12)', color: '#c4d88c' }}>
-              {cat}
-            </span>
-          ))}
-        </div>
-
-        <h1 data-reveal="up" style={{ fontSize: 'clamp(2.8rem, 6.5vw, 5.5rem)', lineHeight: 0.98, margin: '0 0 24px', fontWeight: 700 }}>
-          <span>{firstWord} </span>
-          {restWords && <em style={{ fontFamily: 'var(--font-serif, Georgia, serif)', fontWeight: 400, color: '#c4d88c' }}>{restWords}</em>}
         </h1>
 
-        <p data-reveal="up" style={{ fontSize: 'clamp(1.05rem, 1.6vw, 1.35rem)', lineHeight: 1.55, maxWidth: 720, opacity: 0.88, margin: 0 }}>
+        <p data-reveal="up" style={{ fontSize: 'clamp(1.05rem, 1.5vw, 1.35rem)', lineHeight: 1.5, maxWidth: 560, opacity: 0.9, margin: '0 0 40px' }}>
           {project.desc}
         </p>
 
-        {project.externalHref && (
-          <div data-reveal="fade" style={{ marginTop: 28 }}>
+        <div data-reveal="fade" style={{ borderTop: '1px solid rgba(246,242,235,0.2)', paddingTop: 20, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <Link to="/work" style={{ color: '#c4d88c', textDecoration: 'none', fontSize: 14, marginRight: 8 }}>
+              ← All Work
+            </Link>
+            {project.industry && (
+              <span style={{ fontSize: 13, padding: '4px 12px', borderRadius: 999, border: '1px solid rgba(246,242,235,0.22)' }}>
+                {project.industry}
+              </span>
+            )}
+            {(project.categories || []).map((cat) => (
+              <span key={cat} style={{ fontSize: 13, padding: '4px 12px', borderRadius: 999, background: 'rgba(196,216,140,0.12)', color: '#c4d88c' }}>
+                {cat}
+              </span>
+            ))}
+          </div>
+
+          {project.externalHref && (
             <a
               href={project.externalHref}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: '#c4d88c', textDecoration: 'underline', fontSize: 15 }}
+              style={{ color: '#c4d88c', textDecoration: 'underline', fontSize: 14 }}
             >
               Visit live project ↗
             </a>
-          </div>
-        )}
+          )}
+        </div>
       </header>
 
       {coverSrc && (
