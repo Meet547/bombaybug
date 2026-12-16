@@ -251,10 +251,10 @@ export default function Work() {
                           onClick={() => navigate('/work/' + projectSlug(project))}
                           style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}
                         >
-                          <h2 className="h3-title"><SiteText field={projectContentKey(project) + ".title"} /></h2>
+                          <h2 className="h3-title"><SiteText field={projectContentKey(project) + ".title"} fallback={project.title} /></h2>
                         </button>
                         <div className="work-post-desc w-richtext">
-                          <p><SiteText field={projectContentKey(project) + ".description"} /></p>
+                          <p><SiteText field={projectContentKey(project) + ".description"} fallback={project.desc} /></p>
                         </div>
                         <div className="work-post-cat-list-wrap w-dyn-list">
                           <div role="list" className="work-post-cat-list w-dyn-items">
