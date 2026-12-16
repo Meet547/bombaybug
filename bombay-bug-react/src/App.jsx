@@ -11,6 +11,7 @@ import CaseStudyModal from './components/CaseStudyModal'
 import Home from './pages/Home'
 import About from './pages/About'
 import Work from './pages/Work'
+import WorkProject from './pages/WorkProject'
 import ServicePage from './pages/ServicePage'
 import Contact from './pages/Contact'
 import PrivacyTerms from './pages/PrivacyTerms'
@@ -63,6 +64,7 @@ function AppShell() {
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/work" element={<Work />} />
+            <Route path="/work/:slug" element={<WorkProject />} />
             <Route path="/branding" element={<ServicePage serviceKey="branding" />} />
             <Route path="/tech" element={<ServicePage serviceKey="tech" />} />
             <Route path="/automation" element={<ServicePage serviceKey="automation" />} />

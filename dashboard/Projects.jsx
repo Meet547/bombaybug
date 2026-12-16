@@ -7,7 +7,7 @@ import Dialog from './Dialog'
 import { EmptyState } from './Overview'
 import { uploadMime, usePreview, validateProjectImage } from './uploads'
 
-const accept = 'image/png,image/jpeg,image/webp,image/gif,image/avif'
+const accept = 'image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm'
 const blank = { title: '', desc: '', details: '', industry: '', categories: [], externalHref: '', cover: null, gallery: [] }
 
 export default function Projects({ onPublish }) {
@@ -15,6 +15,21 @@ export default function Projects({ onPublish }) {
   const [error, setError] = useState('')
   const [editor, setEditor] = useState(null)
   const [reload, setReload] = useState(0)
+  const [hideSamples, setHideSamples] = useState(false)
+
+  useEffect(() => {
+    api('/api/site/settings').then(data => {
+      setHideSamples(data?.content?.['work.hideSampleProjects'] === 'true')
+    }).catch(() => {})
+  }, [])
+
+  function toggleSamples() {
+    const next = !hideSamples
+    setHideSamples(next)
+    api('/api/studio/content/' + encodeURIComponent('work.hideSampleProjects'), jsonBody({ value: String(next) }, 'PUT'))
+      .then(() => onPublish?.(next ? 'Sample projects hidden.' : 'Sample projects shown.'))
+      .catch(err => setError(err.message))
+  }
 
   useEffect(() => {
     let active = true
@@ -39,7 +54,12 @@ export default function Projects({ onPublish }) {
   return <>
     <div className="page-heading">
       <div><h1>Projects</h1><p>Publish and manage projects on the Work page.</p></div>
-      <button className="button primary" onClick={() => setEditor({ id: crypto.randomUUID() })} disabled={!projects}><Plus size={17} /> Add project</button>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button className="button" onClick={toggleSamples} type="button">
+          {hideSamples ? 'Show sample projects' : 'Hide sample projects'}
+        </button>
+        <button className="button primary" onClick={() => setEditor({ id: crypto.randomUUID() })} disabled={!projects}><Plus size={17} /> Add project</button>
+      </div>
     </div>
     {error && <div className="panel load-error"><p className="error-message" role="alert">{error}</p><button className="button secondary" onClick={() => setReload(value => value + 1)}>Try again</button></div>}
     {!projects && !error && <p className="loading" role="status">Loading projects…</p>}

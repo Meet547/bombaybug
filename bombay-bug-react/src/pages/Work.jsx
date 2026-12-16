@@ -1,8 +1,9 @@
 import { projectContentKey } from '../studio/content'
-import { SiteImage, SiteText, imageReplacement, siteValue, useContentSettings, useImageSettings } from '../studio/siteSettings'
+import { SiteImage, SiteText, imageReplacement, siteValue, useContentSettings, useImageSettings, useProjectSettings } from '../studio/siteSettings'
 import { useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import RiveThumb from '../components/RiveThumb'
+import { projectSlug } from './WorkProject'
 import { useSite } from '../context/SiteContext'
 import { useScrollReveals } from '../hooks/useScrollReveals'
 import { WORK_CATEGORIES, WORK_INDUSTRIES, WORK_PROJECTS } from '../data/workData'
@@ -10,9 +11,11 @@ import { WORK_CATEGORIES, WORK_INDUSTRIES, WORK_PROJECTS } from '../data/workDat
 export default function Work() {
   const pageRef = useRef(null)
   const [searchParams, setSearchParams] = useSearchParams()
-  const { setActiveCaseStudy } = useSite()
+  const navigate = useNavigate()
   const content = useContentSettings()
   const imageSettings = useImageSettings()
+  const studioProjects = useProjectSettings()
+  const hideSamples = content['work.hideSampleProjects'] === 'true'
 
   const [openDropdown, setOpenDropdown] = useState(null) // 'industry' | 'service' | null
   const [hoveredId, setHoveredId] = useState(null)
@@ -24,7 +27,9 @@ export default function Work() {
   const selectedService = searchParams.get('service') || ''
 
   const filteredProjects = useMemo(() => {
-    return WORK_PROJECTS.filter((project) => {
+    const base = hideSamples ? [] : WORK_PROJECTS
+    const all = [...studioProjects, ...base]
+    return all.filter((project) => {
       const matchInd =
         !selectedIndustry ||
         project.industry?.toLowerCase() === selectedIndustry.toLowerCase()
@@ -33,7 +38,7 @@ export default function Work() {
         project.categories?.some((c) => c.toLowerCase() === selectedService.toLowerCase())
       return matchInd && matchCat
     })
-  }, [selectedIndustry, selectedService])
+  }, [studioProjects, hideSamples, selectedIndustry, selectedService])
 
   useScrollReveals(pageRef, [selectedIndustry, selectedService])
 
@@ -198,11 +203,11 @@ export default function Work() {
                           setCursorVisible(false)
                           setHoveredId(null)
                         }}
-                        onClick={() => setActiveCaseStudy(project)}
+                        onClick={() => navigate('/work/' + projectSlug(project))}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault()
-                            setActiveCaseStudy(project)
+                            navigate('/work/' + projectSlug(project))
                           }
                         }}
                       >
@@ -231,7 +236,7 @@ export default function Work() {
                         <button
                           type="button"
                           className="work-post-title-link w-inline-block"
-                          onClick={() => setActiveCaseStudy(project)}
+                          onClick={() => navigate('/work/' + projectSlug(project))}
                           style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}
                         >
                           <h2 className="h3-title"><SiteText field={projectContentKey(project) + ".title"} /></h2>

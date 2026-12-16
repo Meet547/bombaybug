@@ -7,6 +7,7 @@ import { mediaKey } from './mediaKey'
 let images = {}
 let fonts = {}
 let content = {}
+let projects = []
 let fontStyle
 let pending
 let refreshQueued = false
@@ -24,6 +25,10 @@ export function useImageSettings() {
 
 export function useContentSettings() {
   return useSyncExternalStore(subscribe, () => content)
+}
+
+export function useProjectSettings() {
+  return useSyncExternalStore(subscribe, () => projects)
 }
 
 export function useSiteValue(key, fallback) {
@@ -62,6 +67,11 @@ function applySettings(settings) {
   const nextImages = settings.images ?? {}
   const nextFonts = settings.fonts ?? {}
   const nextContent = settings.content ?? {}
+  const nextProjects = Array.isArray(settings.projects) ? settings.projects : []
+  if (changed(projects, nextProjects)) {
+    projects = nextProjects
+    notify = true
+  }
   const rootStyle = document.documentElement.style
   let notify = false
 
