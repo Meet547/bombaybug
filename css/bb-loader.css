@@ -1,0 +1,397 @@
+/* ==========================================================================
+   Bombay Bug — Luxury Editorial Preloader & Liquid Water-Wave Curtain Exit
+   ========================================================================== */
+
+html.bb-loading,
+body.bb-loading {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
+/* Keep fixed header tucked cleanly until the rising water curtain clears it */
+body.bb-loading .website-header-section,
+body.bb-exiting .website-header-section {
+    opacity: 0 !important;
+    transform: translate3d(0, -14px, 0) !important;
+    pointer-events: none !important;
+    transition: opacity 0.65s cubic-bezier(0.19, 1, 0.22, 1),
+                transform 0.65s cubic-bezier(0.19, 1, 0.22, 1) !important;
+}
+
+body.bb-revealed .website-header-section {
+    transition: opacity 0.65s cubic-bezier(0.19, 1, 0.22, 1),
+                transform 0.65s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Subtle buoyant settle for the hero inner wrapper (never transform the pinned section itself) */
+body.bb-loading main > section:first-child > *,
+body.bb-loading .website-hero-section > .website-wrapper {
+    transform: translate3d(0, 22px, 0) scale(1.01);
+    transform-origin: center top;
+}
+
+body.bb-exiting main > section:first-child > *,
+body.bb-exiting .website-hero-section > .website-wrapper {
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: transform 1.05s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Full-viewport loading curtain */
+.bb-loader {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #046857 0%, #046353 58%, #035446 100%);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transform: translate3d(0, 0, 0);
+    will-change: transform, opacity;
+    transition: transform 1.38s cubic-bezier(0.76, 0, 0.16, 1);
+}
+
+.bb-loader.is-exit {
+    transform: translate3d(0, calc(-100dvh - 28vh), 0);
+    pointer-events: none;
+}
+
+.bb-loader.is-done,
+.bb-loader[hidden] {
+    display: none !important;
+}
+
+/* Clean studio-grade ambient tone without radial banding */
+.bb-loader__sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.025) 0%,
+        rgba(4, 99, 83, 0) 45%,
+        rgba(0, 0, 0, 0.06) 100%
+    );
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   Attached Water-Wave Meniscus Skirt (GPU-composited liquid edge)
+   ========================================================================== */
+.bb-loader__wave-wrap {
+    position: absolute;
+    top: calc(100% - 2px);
+    left: 0;
+    width: 100%;
+    height: clamp(110px, 22vh, 230px);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.bb-loader__wave {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 220%;
+    height: 100%;
+    display: block;
+    transform-origin: top center;
+    transform: translate3d(0, 0, 0) scaleY(0.04);
+    will-change: transform;
+}
+
+.bb-loader__wave--back {
+    opacity: 0.42;
+    transform: translate3d(-12%, 0, 0) scaleY(0.03);
+}
+
+.bb-loader.is-exit .bb-loader__wave--front {
+    animation: bbWaterCrestFront 1.38s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+
+.bb-loader.is-exit .bb-loader__wave--back {
+    animation: bbWaterCrestBack 1.38s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+
+@keyframes bbWaterCrestFront {
+    0% {
+        transform: translate3d(0%, 0, 0) scaleY(0.04);
+    }
+    34% {
+        transform: translate3d(-11%, 0, 0) scaleY(1.06);
+    }
+    70% {
+        transform: translate3d(-24%, 0, 0) scaleY(0.84);
+    }
+    100% {
+        transform: translate3d(-34%, 0, 0) scaleY(0.46);
+    }
+}
+
+@keyframes bbWaterCrestBack {
+    0% {
+        transform: translate3d(-12%, 0, 0) scaleY(0.03);
+    }
+    38% {
+        transform: translate3d(-25%, 0, 0) scaleY(1.2);
+    }
+    74% {
+        transform: translate3d(-38%, 0, 0) scaleY(0.92);
+    }
+    100% {
+        transform: translate3d(-48%, 0, 0) scaleY(0.5);
+    }
+}
+
+/* ==========================================================================
+   Centered Editorial Wordmark Stage
+   ========================================================================== */
+.bb-loader__stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+}
+
+.bb-logo-anim {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: clamp(0.42rem, 1.15vw, 0.95rem);
+    align-items: center;
+    font-family: 'Unbounded', 'Aeonik', Arial, sans-serif;
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    transition: opacity 0.28s ease, transform 0.72s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform, opacity;
+}
+
+.bb-logo-anim.is-ready {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.bb-loader.is-exit .bb-logo-anim {
+    opacity: 0;
+    transform: translate3d(0, -48px, 0) scale(0.96);
+    transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.78s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Left B column: houses dual split Bs that merge into the unified Bombay Bug B */
+.bb-logo-b-slot {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    position: relative;
+    width: clamp(4.35rem, 11.2vw, 8.3rem);
+    aspect-ratio: 136 / 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bb-logo-b-merged {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    opacity: 1;
+    transform: scale(0.95);
+    transition: transform 0.68s cubic-bezier(0.19, 1, 0.22, 1) 0.10s;
+    will-change: transform;
+}
+
+.bb-logo-anim.is-merged .bb-logo-b-merged {
+    transform: scale(1);
+}
+
+.bb-b-fill {
+    opacity: 0;
+    transition: opacity 0.42s ease 0.16s;
+}
+
+.bb-logo-anim.is-merged .bb-b-fill {
+    opacity: 1;
+}
+
+.bb-b-stroke {
+    stroke-dasharray: 520;
+    stroke-dashoffset: 520;
+    opacity: 0;
+}
+
+.bb-logo-anim.is-merged .bb-b-stroke {
+    animation: bbStrokeDraw 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+}
+
+/* Split Bs before merge (pure transitions — zero animation/transition conflicts) */
+.bb-temp-b {
+    position: absolute;
+    left: 50%;
+    font-weight: 900;
+    line-height: 0.88;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.bb-temp-b--top {
+    top: 0;
+    font-size: clamp(2.25rem, 5.8vw, 4.4rem);
+    color: #ffffff;
+    transform: translate3d(-50%, 26px, 0) scale(0.92);
+    transition: transform 0.52s cubic-bezier(0.19, 1, 0.22, 1) 0.04s,
+                opacity 0.38s ease 0.04s;
+}
+
+.bb-temp-b--bottom {
+    bottom: 0;
+    font-size: clamp(2.25rem, 5.8vw, 4.4rem);
+    color: #c7d993;
+    transform: translate3d(-50%, 26px, 0) scale(0.92);
+    transition: transform 0.52s cubic-bezier(0.19, 1, 0.22, 1) 0.12s,
+                opacity 0.38s ease 0.12s;
+}
+
+.bb-logo-anim.is-ready .bb-temp-b--top,
+.bb-logo-anim.is-ready .bb-temp-b--bottom {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.bb-logo-anim.is-merged .bb-temp-b--top {
+    opacity: 0;
+    transform: translate3d(-50%, 42%, 0) scaleX(1.38) scaleY(1.16);
+    transition: transform 0.66s cubic-bezier(0.65, 0, 0.15, 1),
+                opacity 0.36s ease 0.18s;
+}
+
+.bb-logo-anim.is-merged .bb-temp-b--bottom {
+    opacity: 0;
+    color: #ffffff;
+    transform: translate3d(-50%, -42%, 0) scaleX(1.38) scaleY(1.16);
+    transition: transform 0.66s cubic-bezier(0.65, 0, 0.15, 1),
+                opacity 0.36s ease 0.18s,
+                color 0.36s ease;
+}
+
+/* Wordmark rows ("OMBAY" and "UG") with clean editorial line masks */
+.bb-logo-row {
+    grid-column: 2;
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 0.04em 0.02em;
+}
+
+.bb-logo-row--top {
+    grid-row: 1;
+    color: #ffffff;
+    font-size: clamp(2.25rem, 5.8vw, 4.4rem);
+    align-self: end;
+}
+
+.bb-logo-row--bottom {
+    grid-row: 2;
+    color: #c7d993;
+    font-size: clamp(2.25rem, 5.8vw, 4.4rem);
+    align-self: start;
+    margin-top: -0.05em;
+}
+
+.bb-letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+    will-change: transform, opacity;
+}
+
+.bb-logo-anim.is-ready .bb-letter {
+    animation: bbLetterMaskReveal 0.62s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+.bb-t1 { animation-delay: 0.10s; }
+.bb-t2 { animation-delay: 0.15s; }
+.bb-t3 { animation-delay: 0.20s; }
+.bb-t4 { animation-delay: 0.25s; }
+.bb-t5 { animation-delay: 0.30s; }
+.bb-b1 { animation-delay: 0.24s; }
+.bb-b2 { animation-delay: 0.31s; }
+
+@keyframes bbStrokeDraw {
+    0% {
+        stroke-dashoffset: 520;
+        opacity: 0.95;
+    }
+    65% {
+        stroke-dashoffset: 0;
+        opacity: 0.95;
+    }
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+    }
+}
+
+@keyframes bbLetterMaskReveal {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 108%, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* ==========================================================================
+   Reduced Motion Preference (static reveal + gentle fade)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    body.bb-loading main > section:first-child > *,
+    body.bb-loading .website-hero-section > .website-wrapper {
+        transform: none;
+    }
+
+    body.bb-exiting main > section:first-child > *,
+    body.bb-exiting .website-hero-section > .website-wrapper {
+        transition: none;
+    }
+
+    .bb-loader {
+        transition: opacity 0.28s ease;
+    }
+
+    .bb-loader.is-exit {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
+    }
+
+    .bb-loader__wave-wrap {
+        display: none;
+    }
+
+    .bb-logo-anim,
+    .bb-logo-anim.is-ready,
+    .bb-letter,
+    .bb-logo-b-merged,
+    .bb-b-fill {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .bb-temp-b,
+    .bb-b-stroke {
+        display: none !important;
+    }
+}

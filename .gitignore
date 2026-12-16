@@ -1,0 +1,10 @@
+node_modules/
+dist/
+bombay-bug-react/node_modules/
+bombay-bug-react/dist/
+.DS_Store
+.studio-data/
+test-results/
+playwright-report/
+release/
+.env

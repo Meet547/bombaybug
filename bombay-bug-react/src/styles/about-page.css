@@ -1,0 +1,115 @@
+.bb-about-story {
+  transition: background-color 1s;
+}
+
+.bb-about-story.in-view {
+  background-color: var(--lightcream);
+}
+
+.bb-about-story-copy p {
+  margin: 0 0 1em;
+  font-size: inherit;
+  color: inherit;
+}
+
+.bb-about-story-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.bb-about-principles {
+  list-style: none;
+  padding: 0;
+  margin-block: 0;
+}
+
+.bb-about-manifesto .bb-manifesto-line {
+  margin: 0;
+  color: #aac6b9;
+  font-size: clamp(19px, 1.67vw, 24px);
+  line-height: inherit;
+}
+
+.bb-manifesto-line span {
+  display: inline-block;
+}
+
+.bb-about-tunes-code {
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--greentext), var(--lightgreen));
+}
+
+.bb-about-tunes-code iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+}
+
+.bb-about-faq #bb-about-faq-title > span {
+  display: inline-block;
+}
+
+.bb-about-faq-item h3 {
+  margin: 0;
+}
+
+.bb-about-faq-item button {
+  width: 100%;
+  padding: 0 0 37px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.bb-about-faq-item button[aria-expanded="true"] .plusline.cross {
+  transform: translateY(-50%);
+}
+
+.bb-about-faq-answer {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .45s cubic-bezier(.215, .61, .355, 1);
+}
+
+.bb-about-faq-answer[aria-hidden="true"] {
+  grid-template-rows: 0fr;
+}
+
+.bb-about-faq-answer > div {
+  overflow: hidden;
+}
+
+.bb-about-faq-answer p {
+  margin: 0 0 37px;
+  max-width: 579px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .5s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+  color: inherit;
+  font-size: inherit;
+}
+
+.bb-about-faq-answer[aria-hidden="true"] p {
+  opacity: 0;
+  transform: translateY(3rem);
+}
+
+@media (max-width: 767px) {
+  .bb-about-manifesto .manfiesto-bottom-contents-wrap {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-about-manifesto .bb-manifesto-line {
+    color: inherit;
+  }
+
+  .bb-about-story,
+  .bb-about-faq-answer,
+  .bb-about-faq-answer p {
+    transition: none;
+  }
+}

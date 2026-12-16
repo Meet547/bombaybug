@@ -1,0 +1,28 @@
+import os
+from PIL import Image
+
+input_folder = r"D:\ayush laptop 10062025\D drive\Software Agency\Company\Site\Main Site\cdn.prod.website-files.com\60a52512cb5c200dd19c9cc1\converterto_webp"
+output_folder = r"D:\ayush laptop 10062025\D drive\Software Agency\Company\Site\Main Site\cdn.prod.website-files.com\60a52512cb5c200dd19c9cc1\webp_op"
+
+os.makedirs(output_folder, exist_ok=True)
+
+for filename in os.listdir(input_folder):
+    if filename.lower().endswith((".jpg", ".jpeg", ".png")):
+        input_path = os.path.join(input_folder, filename)
+        output_path = os.path.join(
+            output_folder,
+            os.path.splitext(filename)[0] + ".webp"
+        )
+
+        img = Image.open(input_path)
+
+        # Preserve transparency for PNGs
+        if img.mode in ("RGBA", "LA"):
+            img.save(output_path, "WEBP", lossless=True, method=6)
+        else:
+            img = img.convert("RGB")
+            img.save(output_path, "WEBP", quality=85, method=6)
+
+        print(f"Converted: {filename}")
+
+print("All images converted successfully!")

@@ -1,0 +1,124 @@
+.bb-service-page .wsh-title {
+  margin: 0;
+}
+
+.bb-service-page .wsh-name {
+  display: block;
+}
+
+.bb-service-page .wsh-image {
+  height: auto;
+}
+
+.bb-service-page .w-richtext p {
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.bb-service-page .bb-service-word {
+  display: inline-block;
+}
+
+.bb-service-page .ww-deliver-list-item {
+  position: relative;
+}
+
+@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+  .bb-service-page .ww-deliver-list-item:hover {
+    z-index: 2;
+  }
+
+  .bb-service-page .ww-deliver-list-item-image {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s ease;
+  }
+
+  .bb-service-page .ww-deliver-list-item-link:hover .ww-deliver-list-item-image {
+    opacity: 1;
+  }
+
+  .bb-service-page .ww-deliver-list-item-contents {
+    transition: padding-left .5s ease;
+  }
+
+  .bb-service-page .ww-deliver-list-item-link:hover .ww-deliver-list-item-contents {
+    padding-left: 5%;
+  }
+
+  .bb-service-page .ww-deliver-list-item-link:hover {
+    color: #f58369;
+  }
+}
+
+.bb-service-page .horizontal-scroll-wrap {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bb-service-page .scrollwhite-shape {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 125%;
+  height: 100%;
+}
+
+.bb-service-page .all-services-arrow {
+  color: #f58369;
+}
+
+.bb-service-page .all-services-arrow svg {
+  transition: color .25s ease, transform .25s ease;
+}
+
+.bb-service-page .all-services-link:is(:hover, :focus-visible) .all-services-arrow svg {
+  color: #c7d993;
+  transform: rotate(-90deg);
+}
+
+.bb-service-page .web-border-btn:hover .web-border-btn-icon {
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 991px) {
+  .bb-service-page .all-services-arrow svg {
+    width: 27px;
+  }
+}
+
+@media (max-width: 370px) {
+  .bb-service-page .wsh-title {
+    font-size: clamp(32px, 11.6vw, 43px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-service-page .service-process-holder {
+    min-height: 0;
+  }
+
+  .bb-service-page .horizontal-scroll-wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    width: 100%;
+  }
+
+  .bb-service-page .scroll-card {
+    min-width: 0;
+    max-width: none;
+    min-height: 16rem;
+    gap: 2rem;
+    padding: 2rem;
+  }
+}

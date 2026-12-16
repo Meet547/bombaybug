@@ -1,0 +1,576 @@
+/* ==========================================================================
+   Bombay Bug — Notiune-Inspired Scroll Landing -> 3D Dusk -> "O" Portal
+   Uses Bombay Bug's brand palette (#FFFBF5, #092929, #046353, #14BC7E, #C7D993, #F58369)
+   ========================================================================== */
+
+body.bb-has-notiune-landing {
+    overflow-x: clip !important;
+    background-color: #FFFBF5;
+}
+
+.bb-notiune-wrap {
+    position: relative;
+    z-index: 2;
+    height: 315svh;
+    background-color: #FFFBF5;
+}
+
+.bb-notiune-container {
+    width: 100%;
+    max-width: 90rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: clamp(1.25rem, 4.5vw, 4rem);
+    padding-right: clamp(1.25rem, 4.5vw, 4rem);
+}
+
+/* ==========================================================================
+   Stage 1: Sticky Light Hero + Interactive Gradient Ribbon Canvas
+   ========================================================================== */
+.bb-notiune-hero {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 580px;
+    overflow: hidden;
+    background-color: #FFFBF5;
+    color: #092929;
+    will-change: background-color;
+}
+
+.bb-ribbon-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+    cursor: grab;
+    z-index: 1;
+}
+
+.bb-ribbon-canvas.is-holding {
+    cursor: grabbing;
+}
+
+/* "Click and hold" interactive circular cue with corner ticks */
+.bb-hold-cue {
+    position: absolute;
+    left: 50%;
+    top: 61%;
+    transform: translate(-50%, -50%) scale(1);
+    z-index: 3;
+    width: 82px;
+    height: 82px;
+    border: 0;
+    padding: 0;
+    border-radius: 999px;
+    background: #092929;
+    color: #FFFBF5;
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(9, 41, 41, 0.22);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.25s ease,
+                opacity 0.25s ease;
+    will-change: transform, opacity;
+}
+
+.bb-hold-cue::before,
+.bb-hold-cue::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgba(9, 41, 41, 0.45);
+    border-style: solid;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.bb-hold-cue::before {
+    top: -12px;
+    left: -12px;
+    border-width: 1.5px 0 0 1.5px;
+}
+
+.bb-hold-cue::after {
+    bottom: -12px;
+    right: -12px;
+    border-width: 0 1.5px 1.5px 0;
+}
+
+.bb-hold-cue:hover {
+    background: #046353;
+    transform: translate(-50%, -50%) scale(1.05);
+}
+
+.bb-hold-cue.is-holding {
+    background: #046353;
+    transform: translate(-50%, -50%) scale(0.92);
+}
+
+.bb-hold-cue.is-holding::before {
+    transform: translate(-4px, -4px);
+    border-color: #046353;
+}
+
+.bb-hold-cue.is-holding::after {
+    transform: translate(4px, 4px);
+    border-color: #046353;
+}
+
+.bb-hero-grid {
+    position: relative;
+    z-index: 4;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: clamp(6.75rem, 13vh, 9.25rem);
+    padding-bottom: clamp(1.75rem, 4.2vh, 3.1rem);
+    pointer-events: none;
+}
+
+.bb-hero-head {
+    will-change: transform, opacity;
+}
+
+.bb-hero-h1 {
+    margin: 0;
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(3.25rem, min(16vw, 16.5vh), 11.25rem);
+    line-height: 0.89;
+    letter-spacing: -0.055em;
+    color: #092929;
+}
+
+@media (min-width: 768px) {
+    .bb-hero-h1 {
+        font-size: clamp(3.75rem, min(10.8vw, 17.5vh), 11.5rem);
+    }
+}
+
+.bb-hero-h1 .bb-vibe-accent {
+    color: #046353;
+}
+
+.bb-hero-h1 .bb-vibe-serif {
+    font-family: 'Ppeditorialnew', Georgia, serif;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.03em;
+    color: #046353;
+}
+
+.bb-line-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+}
+
+.bb-line-inner {
+    display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bb-line-inner {
+        transform: translate3d(0, 125%, 0);
+        opacity: 0;
+    }
+
+    body.bb-hero-play .bb-line-inner {
+        animation: bbNotiuneLineUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--bb-delay, 0.1s) forwards;
+    }
+
+    .bb-hero-bottom {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+
+    body.bb-hero-play .bb-hero-bottom {
+        animation: bbNotiuneFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.58s forwards;
+    }
+}
+
+@keyframes bbNotiuneLineUp {
+    from {
+        transform: translate3d(0, 125%, 0);
+        opacity: 0;
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+@keyframes bbNotiuneFadeUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Hero Bottom Row */
+.bb-hero-bottom {
+    pointer-events: auto;
+    display: grid;
+    gap: 1.35rem;
+    align-items: end;
+    will-change: transform, opacity;
+}
+
+@media (min-width: 768px) {
+    .bb-hero-bottom {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 1.5rem;
+    }
+
+    .bb-hero-desc-col {
+        grid-column: span 6;
+    }
+
+    .bb-hero-actions {
+        grid-column: span 6;
+        justify-content: flex-end;
+    }
+}
+
+.bb-hero-desc {
+    margin: 0;
+    max-width: 30rem;
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-size: clamp(1rem, 1.3vw, 1.22rem);
+    line-height: 1.48;
+    font-weight: 400;
+    color: rgba(9, 41, 41, 0.82);
+}
+
+.bb-hero-clocks {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.95rem;
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: rgba(9, 41, 41, 0.62);
+}
+
+.bb-hero-clock-item {
+    white-space: nowrap;
+}
+
+.bb-hero-clock-item strong {
+    color: #046353;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.bb-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+}
+
+/* Primary Notiune-style button with upward fill sweep + roll text */
+.bb-cta-btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.2rem;
+    padding: 0 1.55rem;
+    overflow: hidden;
+    background-color: #092929;
+    color: #FFFBF5;
+    text-decoration: none;
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-size: 0.98rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    border-radius: 2px;
+    transition: color 0.3s ease-out, transform 0.2s ease-out;
+}
+
+.bb-cta-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, #046353 0%, #14BC7E 100%);
+    transform: translateY(100%);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bb-cta-btn:hover::before,
+.bb-cta-btn:focus-visible::before {
+    transform: translateY(0);
+}
+
+.bb-cta-btn:active {
+    transform: scale(0.99);
+}
+
+.bb-roll {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    line-height: 1.2;
+}
+
+.bb-roll-a,
+.bb-roll-b {
+    display: block;
+    transition: transform 0.52s cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.bb-roll-b {
+    position: absolute;
+    inset: 100% 0 auto 0;
+}
+
+.bb-cta-btn:hover .bb-roll-a,
+.bb-cta-btn:hover .bb-roll-b,
+.bb-cta-btn:focus-visible .bb-roll-a,
+.bb-cta-btn:focus-visible .bb-roll-b {
+    transform: translateY(-100%);
+}
+
+.bb-work-cue {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: rgba(9, 41, 41, 0.72);
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.bb-work-cue:hover,
+.bb-work-cue:focus-visible {
+    color: #046353;
+    transform: translateY(2px);
+}
+
+/* ==========================================================================
+   Stage 2 & 3: Sticky 3D Dusk World + Zoom Into Bombay Bug's "O"
+   ========================================================================== */
+.bb-notiune-dusk {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin-top: -100svh;
+    z-index: 10;
+    pointer-events: none;
+    overflow: hidden;
+    background-color: #041411;
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity;
+}
+
+.bb-notiune-dusk.is-active {
+    visibility: visible;
+}
+
+.bb-dusk-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+}
+
+/* Synchronized #046353 "O" portal disc expanding seamlessly into Section 2 */
+.bb-o-portal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 140px;
+    height: 140px;
+    border-radius: 999px;
+    background-color: #046353;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.01);
+    will-change: transform, opacity;
+}
+
+.bb-dusk-overlay {
+    position: relative;
+    z-index: 3;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: clamp(6.5rem, 12vh, 8.25rem);
+    padding-bottom: clamp(1.75rem, 4.5vh, 3.25rem);
+    color: #FFFBF5;
+    opacity: 0;
+    will-change: opacity, transform;
+}
+
+.bb-dusk-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+}
+
+.bb-dusk-label {
+    margin: 0;
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: rgba(255, 251, 245, 0.84);
+}
+
+.bb-dusk-bottom {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.bb-dusk-stats {
+    margin: 0;
+    width: 100%;
+    max-width: 43.25rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid rgba(199, 217, 147, 0.28);
+}
+
+.bb-dusk-stat {
+    margin: 0;
+}
+
+.bb-dusk-stat dt {
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: #FFFBF5;
+    margin-bottom: 0.35rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.bb-dusk-stat dd {
+    margin: 0;
+    font-family: 'Aeonik', Arial, sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: rgba(199, 217, 147, 0.84);
+}
+
+/* ==========================================================================
+   Mobile & Reduced Motion Refinements
+   ========================================================================== */
+/* Remove negative margin overlap so hero/dusk never mask or collide with Section 2 */
+#home-about.home-about-section {
+    position: relative;
+    z-index: 3;
+    padding-top: clamp(56px, 5.5vw, 88px);
+}
+
+@media (max-width: 767px) {
+    .bb-notiune-wrap {
+        height: 270svh;
+    }
+
+    .bb-hero-grid {
+        padding-top: 5.75rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .bb-hold-cue {
+        top: 49%;
+        width: 70px;
+        height: 70px;
+        font-size: 10px;
+    }
+
+    .bb-hero-actions {
+        justify-content: flex-start;
+    }
+
+    .bb-dusk-overlay {
+        padding-top: 5.75rem;
+        padding-bottom: 1.75rem;
+    }
+
+    .bb-dusk-stats {
+        gap: 0.75rem 1rem;
+    }
+
+    .bb-dusk-stat dt {
+        font-size: 1.35rem;
+    }
+
+    .bb-dusk-stat dd {
+        font-size: 0.74rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bb-notiune-wrap {
+        height: auto;
+    }
+
+    .bb-notiune-hero {
+        position: relative;
+        height: auto;
+        min-height: 85svh;
+    }
+
+    .bb-notiune-dusk {
+        position: relative;
+        margin-top: 0;
+        height: 80svh;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .bb-dusk-overlay {
+        opacity: 1 !important;
+    }
+
+    .bb-o-portal,
+    .bb-hold-cue {
+        display: none !important;
+    }
+
+    .bb-line-inner,
+    .bb-hero-bottom {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

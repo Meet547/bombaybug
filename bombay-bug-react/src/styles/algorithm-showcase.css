@@ -1,0 +1,95 @@
+.bb-home-page .algorithm-section {
+  min-height: 100vh;
+}
+
+.algorithm-gallery__trail,
+.algorithm-gallery__viewport {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .algorithm-gallery__trail {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    pointer-events: none;
+  }
+
+  .algorithm-gallery__trail .mov__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 208px;
+    opacity: 0;
+    border-radius: var(--image-radius-small);
+    transform-origin: 50% 0;
+    transform: scale(0.4) translateY(-50%);
+    transition: opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s;
+  }
+
+  .algorithm-gallery__trail .mov__img.is-active {
+    opacity: 1;
+    transform: scale(1) translateY(-50%);
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .algorithm-gallery__trail .mov__img,
+  .algorithm-gallery__trail .mov__img.is-active {
+    transition: none;
+  }
+}
+
+@media (max-width: 767.98px), (hover: none) and (pointer: coarse) {
+  .bb-home-page .algorithm-section {
+    min-height: 0;
+  }
+
+  .algorithm-gallery__viewport {
+    display: block;
+    width: 100vw;
+    margin-inline: calc((100% - 100vw) / 2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+  }
+
+  .algorithm-gallery__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .algorithm-gallery__track,
+  .algorithm-gallery__sequence {
+    display: flex;
+    width: max-content;
+  }
+
+  .algorithm-gallery__sequence {
+    min-height: 360px;
+  }
+
+  .algorithm-gallery__frame {
+    flex: 0 0 169px;
+    margin-inline-end: -30px;
+  }
+
+  .algorithm-gallery__frame:nth-child(even) {
+    margin-block-start: 60px;
+  }
+
+  .algorithm-gallery__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 300px;
+    object-fit: cover;
+  }
+}
+
+@media (min-width: 768px) and (hover: none) and (pointer: coarse) {
+  .algorithm-gallery__viewport {
+    margin-block-end: 49px;
+  }
+}

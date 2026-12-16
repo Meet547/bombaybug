@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bombay Bug – Smooth B Merge</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    background: #046353;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* ================= BASE LOGO ================= */
+
+.logo {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.18em;
+    font-family: 'Unbounded', sans-serif;
+    transform-origin: center;
+}
+
+/* FINAL BIG B */
+.logo-b {
+    grid-row: 1 / span 2;
+    font-size: clamp(7.5rem, 18vw, 14rem);
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1;
+
+    transform-origin: right center;
+    transform:
+        translateX(-0.12em)
+        scaleX(1.65)
+        scaleY(1.2);
+
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    transition-delay: 0.35s;
+}
+
+/* PHASE 1 Bs */
+.temp-b-top,
+.temp-b-bottom {
+    position: absolute;
+    left: 0;
+    font-weight: 900;
+    line-height: 1;
+    transition:
+        transform 1.25s cubic-bezier(.22,1,.36,1),
+        opacity 0.6s ease,
+        color 0.6s ease;
+}
+
+.temp-b-top {
+    font-size: clamp(3rem, 8vw, 7rem);
+    color: #ffffff;
+    top: 0;
+}
+
+.temp-b-bottom {
+    font-size: clamp(3.2rem, 9vw, 7.5rem);
+    color: #c5d89d;
+    top: 50%;
+    transform: translateY(-5%);
+}
+
+/* MERGE */
+.logo.merge .temp-b-top {
+    transform:
+        translateX(-0.78em)
+        translateY(0.12em)
+        scaleX(2.05)
+        scaleY(1.18);
+    opacity: 0;
+}
+
+.logo.merge .temp-b-bottom {
+    transform:
+        translateX(-0.78em)
+        translateY(-0.48em)
+        scaleX(2.1)
+        scaleY(1.22);
+    color: #ffffff;
+    opacity: 0;
+    transition-delay: 0.08s;
+}
+
+.logo.merge .logo-b {
+    opacity: 1;
+}
+
+/* TEXT */
+.logo-top,
+.logo-bottom {
+    margin-left: -0.28em;
+}
+
+.logo-top {
+    color: #ffffff;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 0.9;
+}
+
+.logo-bottom {
+    color: #c5d89d;
+    font-size: clamp(3.2rem, 9vw, 7.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    margin-top: -0.05em;
+}
+
+/* LETTERS */
+.letter {
+    display: inline-block;
+    margin-right: -0.20em;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: reveal 0.45s ease-out forwards;
+}
+
+@keyframes reveal {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* TIMING */
+.t1 { animation-delay: 0.3s; }
+.t2 { animation-delay: 0.45s; }
+.t3 { animation-delay: 0.6s; }
+.t4 { animation-delay: 0.75s; }
+.t5 { animation-delay: 0.95s; }
+.b1 { animation-delay: 1.2s; }
+.b2 { animation-delay: 1.4s; }
+
+/* ================= RESPONSIVE ================= */
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .logo {
+        transform: scale(0.85);
+    }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+    .logo {
+        transform: scale(0.68);
+    }
+
+    /* 🔑 Move big B slightly UP on mobile */
+    .logo-b {
+        transform:
+            translateX(-0.12em)
+            translateY(-0.06em)
+            scaleX(1.35)
+            scaleY(1.05);
+    }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+    .logo {
+        transform: scale(0.6);
+    }
+
+    .logo-b {
+        transform:
+            translateX(-0.12em)
+            translateY(-0.08em)
+            scaleX(1.25)
+            scaleY(1.15);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo" id="logo">
+
+    <div class="temp-b-top">B</div>
+    <div class="temp-b-bottom">B</div>
+
+    <div class="logo-b">B</div>
+
+    <div class="logo-top">
+        <span class="letter t1">O</span>
+        <span class="letter t2">M</span>
+        <span class="letter t3">B</span>
+        <span class="letter t4">A</span>
+        <span class="letter t5">Y</span>
+    </div>
+
+    <div class="logo-bottom">
+        <span class="letter b1">U</span>
+        <span class="letter b2">G</span>
+    </div>
+
+</div>
+
+<script>
+setTimeout(() => {
+    document.getElementById('logo').classList.add('merge');
+}, 2500);
+</script>
+
+</body>
+</html>
