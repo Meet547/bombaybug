@@ -14,7 +14,13 @@ export function projectSlug(project) {
 }
 
 export function isVideoUrl(src = '') {
+  if (typeof src !== 'string') return false
   return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(src) || src.startsWith('data:video/')
+}
+
+function mediaUrl(item) {
+  if (!item) return ''
+  return typeof item === 'string' ? item : item.url || ''
 }
 
 function MediaItem({ src, alt, className = '' }) {
@@ -74,7 +80,7 @@ export default function WorkProject() {
   const titleWords = String(project.title || '').trim().split(/\s+/)
   const firstWord = titleWords[0] || ''
   const restWords = titleWords.slice(1).join(' ')
-  const coverSrc = project.cover?.url || project.cover || project.image || ''
+  const coverSrc = mediaUrl(project.cover) || mediaUrl(project.img) || mediaUrl(project.image)
   const coverAlt = project.cover?.alt || project.title
   const gallery = Array.isArray(project.gallery) ? project.gallery : []
   const paragraphs = String(project.details || '')
@@ -145,7 +151,7 @@ export default function WorkProject() {
           {gallery.length > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
               {gallery.map((item, i) => {
-                const src = item?.url || item
+                const src = mediaUrl(item)
                 const alt = item?.alt || `${project.title} ${i + 1}`
                 return (
                   <div key={i} data-reveal="up" style={{ borderRadius: 16, overflow: 'hidden', aspectRatio: '4 / 3', background: '#071814' }}>
