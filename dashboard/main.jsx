@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowUpRight, CheckCircle2, ChevronRight, Image, LayoutDashboard, LockKeyhole, LogOut, Mail, Type, FilePenLine,
+  ArrowUpRight, CheckCircle2, ChevronRight, FolderKanban, Image, LayoutDashboard, LockKeyhole, LogOut, Mail, Type, FilePenLine,
 } from 'lucide-react'
 import Overview from './Overview'
 import Inbox, { MessageDialog } from './Inbox'
 import { AppearanceEditor, Fonts, ImageLibrary } from './Appearance'
 import { ContentEditor, ContentLibrary } from './Content'
+import Projects from './Projects'
 import { api, jsonBody, setAuthToken } from './api'
 import './studio.css'
 
 const sections = [
   ['overview', 'Overview', LayoutDashboard],
   ['inbox', 'Inbox', Mail],
+  ['projects', 'Projects', FolderKanban],
   ['content', 'Text & Links', FilePenLine],
   ['images', 'Images', Image],
   ['fonts', 'Fonts', Type],
@@ -185,6 +187,7 @@ function Studio() {
         {(!data && section === 'overview' || !settings && needsSettings) && !sectionError && <p className="loading" role="status">Loading {label.toLowerCase()}…</p>}
         {data && section === 'overview' && <Overview data={data} days={days} onDays={setDays} onOpen={setMessage} onRefresh={() => setRevision(value => value + 1)} />}
         {section === 'inbox' && <Inbox onOpen={setMessage} revision={revision} />}
+        {section === 'projects' && <Projects onPublish={msg => { announcePublish(); setNotice(msg) }} />}
         {settings && section === 'content' && <ContentLibrary content={settings.content ?? {}} onEdit={item => setEditor({ type: 'content', item })} />}
         {settings && section === 'images' && <ImageLibrary images={settings.images} onEdit={item => setEditor({ type: 'image', item })} />}
         {settings && section === 'fonts' && <Fonts fonts={settings.fonts} onEdit={item => setEditor({ type: 'font', item })} />}
