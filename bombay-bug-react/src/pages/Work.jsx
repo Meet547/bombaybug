@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import RiveThumb from '../components/RiveThumb'
 import { projectSlug } from './WorkProject'
+import { mergeProjects } from '../studio/projects'
 import { useSite } from '../context/SiteContext'
 import { useScrollReveals } from '../hooks/useScrollReveals'
 import { WORK_CATEGORIES, WORK_INDUSTRIES, WORK_PROJECTS } from '../data/workData'
@@ -25,6 +26,14 @@ export default function Work() {
   )
 
   const [openDropdown, setOpenDropdown] = useState(null) // 'industry' | 'service' | null
+  const [activePanel, setActivePanel] = useState('industry')
+  const toggleDropdown = (panel) => {
+    setOpenDropdown((prev) => {
+      const next = prev === panel ? null : panel
+      if (next) setActivePanel(next)
+      return next
+    })
+  }
   const [hoveredId, setHoveredId] = useState(null)
   const [focusedId, setFocusedId] = useState(null)
   const [cursorVisible, setCursorVisible] = useState(false)
@@ -44,7 +53,7 @@ export default function Work() {
   }, [studioProjects, visibleSamples])
 
   const filteredProjects = useMemo(() => {
-    const all = [...studioProjects, ...visibleSamples]
+    const all = mergeProjects(studioProjects, visibleSamples)
     return all.filter((project) => {
       const matchInd =
         !selectedIndustry ||
@@ -111,8 +120,7 @@ export default function Work() {
                 <button
                   type="button"
                   className={`work-filter-dropdown industry${openDropdown === 'industry' ? ' active' : ''}`}
-                  onClick={() => setOpenDropdown((p) => (p === 'industry' ? null : 'industry'))}
-                  style={{ border: 'none', background: openDropdown === 'industry' ? undefined : 'transparent' }}
+                  onClick={() => toggleDropdown('industry')}
                 >
                   <div className="work-filter-dp-text">
                     {selectedIndustry || 'Industry'}
@@ -121,8 +129,7 @@ export default function Work() {
                 <button
                   type="button"
                   className={`work-filter-dropdown service${openDropdown === 'service' ? ' active' : ''}`}
-                  onClick={() => setOpenDropdown((p) => (p === 'service' ? null : 'service'))}
-                  style={{ border: 'none', background: openDropdown === 'service' ? undefined : 'transparent' }}
+                  onClick={() => toggleDropdown('service')}
                 >
                   <div className="work-filter-dp-text">
                     {selectedService || 'Service'}
@@ -131,9 +138,8 @@ export default function Work() {
                 {(selectedIndustry || selectedService) && (
                   <button
                     type="button"
-                    className="cat-btn"
+                    className="cat-btn work-filter-clear"
                     onClick={clearFilters}
-                    style={{ marginLeft: 8, cursor: 'pointer' }}
                   >
                     Clear ✕
                   </button>
@@ -142,8 +148,9 @@ export default function Work() {
             </div>
           </div>
 
-          <div className={`website-work-categories${openDropdown ? ' open' : ''}`}>
-            <div className={`website-work-industry${openDropdown === 'industry' ? ' open' : ''}`}>
+          <div className={`website-work-categories${openDropdown ? ' open' : ''}`} aria-hidden={!openDropdown}>
+            <div className="website-work-categories__inner">
+              <div className={`website-work-industry${activePanel === 'industry' ? ' open' : ''}`}>
               <div className="ww-list-wrap w-dyn-list">
                 <div role="list" className="ww-list-listing w-dyn-items">
                   {industries.map((ind) => (
@@ -161,7 +168,7 @@ export default function Work() {
               </div>
             </div>
 
-            <div className={`website-work-cat${openDropdown === 'service' ? ' open' : ''}`}>
+            <div className={`website-work-cat${activePanel === 'service' ? ' open' : ''}`}>
               <div className="ww-list-wrap w-dyn-list">
                 <div role="list" className="ww-list-listing w-dyn-items">
                   {categories.map((cat) => (
@@ -177,6 +184,7 @@ export default function Work() {
                   ))}
                 </div>
               </div>
+            </div>
             </div>
           </div>
         </div>
@@ -208,7 +216,7 @@ export default function Work() {
                         className="work-post-media"
                         role="button"
                         tabIndex={0}
-                        aria-label={`Open ${siteValue(content, projectContentKey(project) + ".title")} project`}
+                        aria-label={`Open ${siteValue(content, projectContentKey(project) + ".title", project.title)} project`}
                         onFocus={() => setFocusedId(project.id)}
                         onBlur={() => setFocusedId(null)}
                         onMouseEnter={() => {

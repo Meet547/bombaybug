@@ -33,7 +33,9 @@ function AppShell() {
       '/contact-us': 'Contact',
       '/privacy-terms': 'Privacy & Terms',
     }
-    document.title = `${titles[location.pathname] || 'Page'} | Bombay Bug`
+    const pageTitle = titles[location.pathname]
+      ?? (location.pathname.startsWith('/work/') ? 'Work' : '404 — Page Not Found')
+    document.title = `${pageTitle} | Bombay Bug`
     window.scrollTo(0, 0)
   }, [location.pathname])
 

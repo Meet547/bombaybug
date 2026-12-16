@@ -151,7 +151,9 @@ export default function ContactDrawer() {
               <br />
               Just want to chat? Send us an email — we’re a nice bunch.
             </div>
-            <div className="contact-mendatory-desc">*these fields are mandatory</div>
+            {status !== 'success' && (
+              <div className="contact-mendatory-desc">*these fields are mandatory</div>
+            )}
           </div>
 
           <div className="contact-main-form-outer">

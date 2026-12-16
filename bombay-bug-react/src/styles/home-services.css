@@ -119,7 +119,7 @@
 
 .bb-home-page .lento-way-section {
   margin: 0;
-  padding: clamp(56px, 8vw, 120px) 0;
+  padding: clamp(14px, 2vw, 24px) 0 clamp(56px, 8vw, 120px);
 }
 
 .bb-home-page .bb-home-genz-gallery {
@@ -165,13 +165,13 @@
 @media (min-width: 300px) and (prefers-reduced-motion: no-preference) {
   .bb-home-page .website-what-we-do-section {
     isolation: isolate;
-    padding-block: 0 182px;
+    padding-block: 0 18px;
   }
 
   .bb-home-page .horizontal-track {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 80px;
+    padding-bottom: 0;
   }
 
   .bb-home-page .web-what-we-do-main {
@@ -181,13 +181,13 @@
 
   @media (max-width: 991px) {
     .bb-home-page .website-what-we-do-section {
-      padding-bottom: 190px;
+      padding-bottom: 18px;
     }
   }
 
   @media (max-width: 767px) {
     .bb-home-page .website-what-we-do-section {
-      padding-bottom: 100px;
+      padding-bottom: 12px;
     }
 
     .bb-home-page .web-what-we-do-main {

@@ -202,6 +202,68 @@ test('background image publishing updates its CSS variable', async ({ page, cont
   await expect(visitor.locator('.about-hero-section')).toHaveCSS('background-image', /Rectangle-610/)
 })
 
+test('shared About page images replace independently by slot', async ({ page, context }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Images', exact: true }).click()
+  await page.getByPlaceholder('Search images…').fill('About hero newspaper')
+  await expect(page.locator('.media-card')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Replace About hero newspaper' }).click()
+  await page.locator('dialog input[type=file]').setInputFiles(imagePath)
+  await page.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.getByRole('status')).toContainText('Image published')
+
+  const visitor = await context.newPage()
+  await openPublic(visitor, '/about')
+  await expect(visitor.locator('.abput-hero-scroll-img')).toHaveAttribute('src', /^\/api\/site\/asset\//)
+  await expect(visitor.locator('.bb-about-collage-card-1 img')).toHaveAttribute('src', /Bombaytimes-1600\.jpg$/)
+
+  await page.getByPlaceholder('Search images…').fill('About collage tablet')
+  await expect(page.locator('.media-card')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Replace About collage tablet' }).click()
+  await page.locator('dialog input[type=file]').setInputFiles(imagePath)
+  await page.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.getByRole('status')).toContainText('Image published')
+
+  await expect(visitor.locator('.bb-about-collage-card-2 img')).toHaveAttribute('src', /^\/api\/site\/asset\//)
+  await expect(visitor.locator('.disrupt-value-img')).toHaveAttribute('src', /Bombaytab-1600\.webp$/)
+})
+
+test('service page images replace per service slot without affecting other services', async ({ page, context }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Images', exact: true }).click()
+  await page.getByLabel('Filter by location').selectOption('Branding')
+  const card = page.locator('.media-card').nth(4)
+  await card.getByRole('button', { name: /Replace/i }).click()
+  await page.locator('dialog input[type=file]').setInputFiles(imagePath)
+  await page.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.getByRole('status')).toContainText('Image published')
+
+  const visitor = await context.newPage()
+  await openPublic(visitor, '/branding')
+  await expect(visitor.locator('img[src^="/api/site/asset/"]')).toHaveCount(1)
+  await openPublic(visitor, '/tech')
+  await expect(visitor.locator('img[src^="/api/site/asset/"]')).toHaveCount(0)
+
+  await card.getByRole('button', { name: /Replace/i }).click()
+  await page.getByRole('button', { name: 'Restore original' }).click()
+  await expect(page.getByRole('status')).toContainText('Original restored')
+})
+
+test('case study template renders all sections cleanly on desktop and mobile', async ({ page }) => {
+  await openPublic(page, '/work/iliyo')
+  await expect(page.locator('.bb-cs-hero-title')).toBeVisible()
+  await expect(page.locator('.bb-cs-delivery.is-ask')).toBeVisible()
+  await expect(page.locator('.bb-cs-process-col')).toHaveCount(4)
+  await expect(page.locator('.bb-cs-outcome-slide')).toHaveCount(4)
+  await expect(page.locator('.bb-cs-delivery.is-results')).toBeVisible()
+  await expect(page.locator('.bb-cs-feedback')).toBeVisible()
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openPublic(page, '/work/iliyo')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.bb-case-study img')].filter(img => !img.complete || img.naturalWidth === 0).length)).toBe(0)
+})
+
 test('font search, preview, family swap, WOFF2 upload and restore', async ({ page, context }) => {
   await signIn(page)
   await page.getByRole('link', { name: 'Fonts', exact: true }).click()

@@ -19,10 +19,11 @@ const revealOffset = {
   right: { x: 100, y: 0 },
 }
 
-function ServiceImage({ image, className, eager = false }) {
+function ServiceImage({ image, slot, className, eager = false }) {
   return (
     <SiteImage
       {...image}
+      slot={slot}
       className={className}
       alt=""
       decoding="async"
@@ -57,7 +58,7 @@ function ServiceArrow({ delay }) {
   )
 }
 
-function Deliverable({ item, field, content }) {
+function Deliverable({ item, field, slot, content }) {
   return (
     <div className="ww-deliver-list-item">
       <div className="ww-deliver-list-item-link">
@@ -67,7 +68,7 @@ function Deliverable({ item, field, content }) {
         </div>
         <div className="ww-deliver-list-item-image" aria-hidden="true">
           <div className="ww-deliver-list-item-image-img-wrap">
-            <ServiceImage image={item.image} className="ww-deliver-list-item-image-img" />
+            <ServiceImage image={item.image} slot={slot} className="ww-deliver-list-item-image-img" />
           </div>
           <div className={['ww-deliver-list-item-image-info', item.theme].filter(Boolean).join(' ')}>
             <div className="ww-deliver-list-item-image-row">
@@ -213,7 +214,7 @@ export default function ServicePage({ serviceKey }) {
             <div data-service-reveal="bottom" data-delay="0.2" className="website-service-hero-images">
               <div className="wsi-wrap">
                 <ServiceImage image={{ src: SERVICE_STICKER }} className="wsh-sticker" />
-                <ServiceImage image={data.heroImage} className="wsh-image" eager />
+                <ServiceImage image={data.heroImage} slot={`service:${serviceKey}.heroImage`} className="wsh-image" eager />
               </div>
               <div className="wsh-intro short mob" {...textProps(content, field + "heroIntro", data.heroIntro)} />
             </div>
@@ -229,7 +230,7 @@ export default function ServicePage({ serviceKey }) {
                 <div className="cst-intfro"><SiteText field={field + "createIntro"} /></div>
               </div>
               <div data-service-reveal="fade" data-delay="0.2" className="cst-right">
-                <ServiceImage image={data.createIcon} className={iconClass} />
+                <ServiceImage image={data.createIcon} slot={`service:${serviceKey}.createIcon`} className={iconClass} />
               </div>
             </div>
             <div data-service-reveal="fade" data-delay="0.2" className={isBranding ? 'cst-anim-text' : 'cst-anim-text short'}>
@@ -240,7 +241,7 @@ export default function ServicePage({ serviceKey }) {
             <div className="creating-service-bottom">
               <div data-service-reveal="bottom" className="csb-image">
                 <div className="csb-img-wrap">
-                  <ServiceImage image={data.createImage} className="csb-img" />
+                  <ServiceImage image={data.createImage} slot={`service:${serviceKey}.createImage`} className="csb-img" />
                 </div>
               </div>
               <div data-service-reveal="bottom" data-delay="0.2" className="csb-contetns">
@@ -265,12 +266,12 @@ export default function ServicePage({ serviceKey }) {
                 <div className="ww-deliver-intro"><SiteText field={field + "deliverIntro"} /></div>
               </div>
               <div data-service-reveal="fade" data-delay="0.1" className="ww-deliver-lists">
-                {data.deliverItems.map(item => <Deliverable item={item} field={field + "deliver." + item.num} content={content} key={item.num} />)}
+                {data.deliverItems.map((item, i) => <Deliverable item={item} field={field + "deliver." + item.num} slot={`service:${serviceKey}.deliverItems.${i}.image`} content={content} key={item.num} />)}
               </div>
             </div>
             <div data-service-reveal="bottom" data-delay="0.2" className="ww-deliver-right">
               <div className="ww-deliver-right-wrap">
-                <ServiceImage image={data.deliverImage} className="ww-deliver-right-img" />
+                <ServiceImage image={data.deliverImage} slot={`service:${serviceKey}.deliverImage`} className="ww-deliver-right-img" />
               </div>
             </div>
           </div>
@@ -293,7 +294,7 @@ export default function ServicePage({ serviceKey }) {
                 >
                   <div className="creativity-icon-wrap">
                     <div className="ciw-icon-wrap">
-                      <ServiceImage image={item.image} className="image-115" />
+                      <ServiceImage image={item.image} slot={`service:${serviceKey}.creativityItems.${i}.image`} className="image-115" />
                     </div>
                   </div>
                   <div className={['creativity-content-wrap', item.contentStyle].filter(Boolean).join(' ')}>

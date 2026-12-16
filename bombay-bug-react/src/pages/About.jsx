@@ -144,6 +144,7 @@ export default function About() {
                 </div>
                 <div className="disrupt-value-img-wrap">
                   <SiteImage
+                    slot="about-story-tablet"
                     className="disrupt-value-img"
                     src={ABOUT_DATA.disrupt.imgs[0].src}
                     srcSet={ABOUT_DATA.disrupt.imgs[0].srcset}

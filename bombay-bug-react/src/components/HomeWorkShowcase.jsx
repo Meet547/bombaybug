@@ -200,10 +200,8 @@ export default function HomeWorkShowcase() {
           <SiteLink field="home.work.url" to="/work"><SiteText field="home.work.linkLabel" /></SiteLink>
         </header>
 
-        <p className="bb-work-showcase__intro">
-          Obsessed with craft. Driven by results.<br />
-          Bold vibes, smart moves, and results that actually matter. We turn ideas into experiences that grab
-          attention, convert, and leave a mark.
+        <p className="bb-work-showcase__intro" style={{ whiteSpace: 'pre-line' }}>
+          <SiteText field="home.work.intro" />
         </p>
 
         <div className="bb-work-showcase__projects">

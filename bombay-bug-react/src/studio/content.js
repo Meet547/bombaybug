@@ -58,6 +58,7 @@ for (const [slot, label, value, multi] of [
   ['algorithm.accent', 'Algorithm section · heading accent', 'predictable'],
   ['algorithm.copy', 'Algorithm section · description', 'Same templates.\nSame timelines.\nSame “growth hacks” dressed up as ideas.\n\nWhile algorithms reward repetition, we design for resonance.\n\nWe build work that:\nfeels lived-in, not manufactured\n\ncarries energy without explaining itself\n\nearns attention instead of asking for it\n\nIf it blends in, it’s not finished.', true],
   ['work.heading', 'Selected work heading', 'Our work'], ['work.linkLabel', 'See all projects button', 'See all projects'],
+  ['work.intro', 'Selected work introduction', 'Obsessed with craft. Driven by results.\nBold vibes, smart moves, and results that actually matter. We turn ideas into experiences that grab attention, convert, and leave a mark.', true],
   ['services.tickerStart', 'Services ticker · first words', 'what we'], ['services.tickerAccent', 'Services ticker · italic word', 'do'],
   ['genz.start', 'Gen-Z section · heading start', 'The'], ['genz.accent', 'Gen-Z section · heading accent', 'Gen-Z'],
   ['genz.end', 'Gen-Z section · heading end', 'Way'],

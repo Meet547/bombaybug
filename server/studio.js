@@ -7,7 +7,7 @@ import { BACKGROUNDS } from '../bombay-bug-react/src/studio/backgrounds.js'
 import { contentError, contentField } from '../bombay-bug-react/src/studio/content.js'
 import { FONT_OPTIONS, FONT_ROLES } from '../bombay-bug-react/src/studio/fonts.js'
 import { WEB3FORMS_ACCESS_KEY } from '../bombay-bug-react/src/studio/contact.js'
-import { MAX_PROJECT_GALLERY, PROJECT_LIMITS, projectProblem } from '../bombay-bug-react/src/studio/projects.js'
+import { MAX_PROJECT_GALLERY, MAX_PROJECT_OUTCOMES, PROJECT_LIMITS, projectProblem } from '../bombay-bug-react/src/studio/projects.js'
 
 const mediaKeys = new Set([...MEDIA_CATALOG.map(({ key }) => key), ...BACKGROUNDS.map(([key]) => key)])
 const fontKeys = new Set(FONT_ROLES.map(([key]) => key))
@@ -153,7 +153,7 @@ export function createStudio({ allowLocal = false, deliver = fetch } = {}) {
   async function publishProject(req, id) {
     const contentType = req.headers['content-type'] ?? ''
     if (!contentType.startsWith('multipart/form-data;')) fail(415, 'Choose project images and publish from Studio.')
-    const bytes = await body(req, (MAX_PROJECT_GALLERY + 1) * maximumUpload + 64_000)
+    const bytes = await body(req, (MAX_PROJECT_GALLERY + MAX_PROJECT_OUTCOMES + 1) * maximumUpload + 128_000)
     let form, data
     try {
       form = await new Response(bytes, { headers: { 'Content-Type': contentType } }).formData()
@@ -169,13 +169,17 @@ export function createStudio({ allowLocal = false, deliver = fetch } = {}) {
     const row = db.prepare('SELECT * FROM work_projects WHERE id = ?').get(id)
     if (data.revision !== (row?.revision ?? 0)) fail(409, 'This project changed in another tab. Reopen it to edit the latest version.')
     const previous = row ? projectRecord(row) : null
-    const previousImages = new Set(previous ? [previous.img, ...previous.gallery.map(image => image.src)] : [])
+    const previousOutcomeImages = previous && Array.isArray(previous.outcomes)
+      ? previous.outcomes.map(item => item?.image?.src).filter(Boolean)
+      : []
+    const previousImages = new Set(previous ? [previous.img, ...previous.gallery.map(image => image.src), ...previousOutcomeImages] : [])
     const uploads = []
 
     async function prepareImage(image, field) {
       if (!image || typeof image.alt !== 'string' || image.alt.length > PROJECT_LIMITS.alt) fail(400, 'Check the project image descriptions.')
       const file = form.get(field)
-      if (file == null && previousImages.has(image.src)) return { src: image.src, alt: image.alt.trim() }
+      const isStaticAsset = typeof image.src === 'string' && /^\/(?:wf|cdn\.prod\.website-files\.com|images)\/[^?#\s]+$/.test(image.src)
+      if (file == null && (previousImages.has(image.src) || isStaticAsset)) return { src: image.src, alt: image.alt.trim() }
       if (!file || typeof file === 'string' || !file.type.startsWith('image/') || !Object.hasOwn(uploadTypes, file.type)) {
         fail(415, 'Choose PNG, JPEG, WebP, GIF or AVIF project images.')
       }
@@ -189,10 +193,41 @@ export function createStudio({ allowLocal = false, deliver = fetch } = {}) {
 
     const cover = await prepareImage(data.cover, 'cover')
     const gallery = await Promise.all(data.gallery.map((image, index) => prepareImage(image, `gallery-${index}`)))
+    const processSteps = Array.isArray(data.processSteps)
+      ? data.processSteps.map(step => ({ title: String(step?.title || '').trim() })).filter(step => step.title)
+      : []
+    const outcomes = Array.isArray(data.outcomes)
+      ? await Promise.all(data.outcomes.map(async (item, index) => {
+          const title = String(item?.title || '').trim()
+          const deliverables = Array.isArray(item?.deliverables)
+            ? item.deliverables.map(d => String(d || '').trim()).filter(Boolean).slice(0, 12)
+            : []
+          const image = item?.image ? await prepareImage(item.image, `outcome-${index}`) : null
+          return { title, deliverables, image }
+        }))
+      : []
+    const slug = typeof data.slug === 'string'
+      ? data.slug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, PROJECT_LIMITS.slug)
+      : ''
     const payload = JSON.stringify({
-      title: data.title.trim(), desc: data.desc.trim(), details: data.details.trim(), industry: data.industry,
-      categories: [...new Set(data.categories)], externalHref: data.externalHref.trim(),
-      img: cover.src, coverAlt: cover.alt, gallery,
+      ...(slug ? { slug } : {}),
+      title: data.title.trim(),
+      headline: String(data.headline || '').trim(),
+      desc: data.desc.trim(),
+      details: data.details.trim(),
+      ask: String(data.ask || '').trim(),
+      processSteps,
+      outcomes: outcomes.filter(o => o.title || o.image || o.deliverables.length),
+      results: String(data.results || '').trim(),
+      testimonialQuote: String(data.testimonialQuote || '').trim(),
+      testimonialAuthor: String(data.testimonialAuthor || '').trim(),
+      testimonialRole: String(data.testimonialRole || '').trim(),
+      industry: data.industry,
+      categories: [...new Set(data.categories)],
+      externalHref: data.externalHref.trim(),
+      img: cover.src,
+      coverAlt: cover.alt,
+      gallery,
     })
     db.exec('BEGIN IMMEDIATE')
     try {
@@ -240,7 +275,7 @@ export function createStudio({ allowLocal = false, deliver = fetch } = {}) {
     const data = await readJson(req)
     if (data.botcheck) fail(400, 'The enquiry could not be sent.')
     const fields = Object.fromEntries(contactFields.map(key => [key, typeof data[key] === 'string' ? data[key].trim() : '']))
-    const required = ['First name', 'Last name', 'Company', 'Location', 'Phone', 'Email', 'Brief']
+    const required = ['First name', 'Last name', 'Location', 'Phone', 'Email']
     if (required.some(key => !fields[key]) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.Email) ||
       contactFields.some(key => fields[key].length > (key === 'Brief' ? 8000 : 500))) fail(400, 'Please check the required fields and try again.')
     fields['Sent from page'] = routes.has(data.page) ? data.page : '/'
@@ -299,7 +334,8 @@ export function createStudio({ allowLocal = false, deliver = fetch } = {}) {
       if (method === 'POST' && pathname === '/api/site/view') {
         const { path, id, visit } = await readJson(req)
         const uuid = /^[a-f0-9-]{36}$/
-        if (!routes.has(path) || typeof id !== 'string' || !uuid.test(id) || typeof visit !== 'string' || !uuid.test(visit)) fail(400, 'Invalid page view.')
+        const isWorkRoute = typeof path === 'string' && /^\/work\/[a-z0-9-]+$/i.test(path)
+        if ((!routes.has(path) && !isWorkRoute) || typeof id !== 'string' || !uuid.test(id) || typeof visit !== 'string' || !uuid.test(visit)) fail(400, 'Invalid page view.')
         db.prepare('INSERT OR IGNORE INTO views VALUES (?, ?, ?, ?)').run(id, reporterDate.format(new Date()), path, visit)
         return json(res, 200, { success: true })
       }

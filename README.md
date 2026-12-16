@@ -1,10 +1,34 @@
 # Bombay Bug — Website & Site Studio
 
-This repository contains the **Bombay Bug** public website and **Site Studio** (the built-in dashboard for editing images, text, links, fonts, and viewing analytics & enquiries).
+This repository contains the **Bombay Bug** public website and **Site Studio** (the built-in CMS dashboard for managing projects, images, text, links, fonts, analytics, and contact enquiries).
 
 ---
 
-## Quick Start (Run Locally in 3 Steps)
+## Project Structure
+
+```text
+├── bombay-bug-react/      # Public React + Vite website
+│   └── src/
+│       ├── components/    # Hero 3D ribbon, Work showcase, Navbar, Footer, Contact drawer
+│       ├── pages/         # Home, About, Work, WorkProject, ServicePage, Contact, Privacy, 404
+│       ├── studio/        # Live settings sync, content catalog, media catalog, fonts
+│       └── styles/        # Page-specific & polish stylesheets (incl. not-found.css, work-project.css)
+├── dashboard/             # Site Studio CMS dashboard (/dashboard/)
+│   ├── Overview.jsx       # Traffic chart, top pages, and recent enquiries
+│   ├── Inbox.jsx          # Contact brief submissions & delivery status
+│   ├── Projects.jsx       # Create, edit, publish, and manage Work case studies
+│   ├── Appearance.jsx     # Image replacement & font management
+│   └── Content.jsx        # Page-by-page Text & Links editor
+├── server/                # Node.js HTTP + SQLite backend (site.js, studio.js, start.js)
+├── tests/                 # Playwright end-to-end test suite (dashboard, site, server)
+├── scripts/               # Release packaging & verification scripts
+├── index.html             # Public website entry
+└── vite.config.js         # Multi-entry Vite config (site + dashboard)
+```
+
+---
+
+## Quick Start (Run Locally)
 
 **Requirement:** [Node.js 22.13 or newer](https://nodejs.org/)
 
@@ -22,7 +46,7 @@ This repository contains the **Bombay Bug** public website and **Site Studio** (
    ```bash
    STUDIO_PASSWORD=123456 npm start
    ```
-   *(Replace `123456` with any 6-digit numeric password of your choice.)*
+   *(If omitted, the default local Studio password is `777777`.)*
 
 4. **Open in your browser:**
    - **Public Website:** `http://localhost:4173/`
@@ -30,38 +54,23 @@ This repository contains the **Bombay Bug** public website and **Site Studio** (
 
 ---
 
-## Hosting Online (Production Setup)
+## Using Site Studio (`/dashboard/`)
 
-Host this on any platform that supports **Node.js 22.13+** (such as **Railway**, **Render**, **Fly.io**, **DigitalOcean**, or a **VPS**).
-
-### 1. Build & Start Commands
-- **Build command:** `npm install && npm run build`
-- **Start command:** `npm start`
-
-### 2. Environment Variables
-Set these in your hosting provider's dashboard:
-
-| Variable | Required | Description |
-| :--- | :--- | :--- |
-| `STUDIO_PASSWORD` | **Yes** | 6-digit numeric password to sign in to `/dashboard/`. |
-| `HOST` | **Yes** (most hosts) | Set to `0.0.0.0` so the server accepts external traffic. |
-| `PORT` | Auto / Optional | Most hosts set `PORT` automatically (defaults to `4173`). |
-| `STUDIO_DATA_DIR` | **Recommended** | Path to a persistent disk/volume (e.g., `/data/studio`). Defaults to `.studio-data/`. |
-| `WEB3FORMS_ACCESS_KEY` | Optional | Your Web3Forms key if you want contact form enquiries forwarded to your email. |
-
-> **Important:** Always mount `STUDIO_DATA_DIR` to a **persistent volume/disk** on your host. This stores the SQLite database containing your uploaded images, published text/link/font edits, analytics, and enquiries so nothing is lost when you redeploy.
-
-> **HTTPS & Proxy:** Serve both the website and `/dashboard/` on the same HTTPS domain, and ensure your reverse proxy preserves the `Host` header.
+- **Overview:** View consented page views, distinct visits, top pages (including `/work/<slug>` case studies), and enquiries (7-day or 30-day IST reports).
+- **Inbox:** Read contact form submissions. Enquiries are always saved in Studio's SQLite database and optionally forwarded via Web3Forms.
+- **Projects:** Add, edit, publish/unpublish, and manage Work case studies with cover media, process steps, outcomes, galleries, and testimonials.
+- **Images:** Search or filter by page, click **Replace image**, upload PNG/JPEG/WebP/GIF/AVIF, and click **Publish**. Use **Restore original** anytime to revert.
+- **Text & Links:** Filter by page or search any headline, paragraph, button, or link across Home, About, Work, Services, Contact, Privacy, and Shared navigation/footer, click **Edit**, and **Publish**.
+- **Fonts:** Preview typography variables, pick a replacement font family or upload a `.woff2` file, and **Publish**.
 
 ---
 
-## Using Site Studio (`/dashboard/`)
+## Website Pages & Features
 
-- **Overview:** View page views, visits, top pages, and enquiries (7-day or 30-day reports in IST).
-- **Inbox:** Read contact form submissions. Enquiries are always saved in Studio, and optionally forwarded via Web3Forms.
-- **Images:** Search or filter by page, click **Replace image**, upload a file, and click **Publish**. Use **Restore original** anytime to revert.
-- **Text & Links:** Filter by page or search for any headline, paragraph, button, or link, click **Edit**, and **Publish**.
-- **Fonts:** Preview typography variables, pick a replacement font or upload a `.woff2` file, and **Publish**.
+- **Home (`/`):** Interactive 3D hero ribbon, 3D wordmark, algorithm showcase, curved 3D selected work showcase, pinned *What We Do* deck, *Gen-Z Way* gallery, and *Our Approach*.
+- **Work (`/work` & `/work/:slug`):** Filterable portfolio by Industry & Service with smooth open/close animations, plus full case study pages with pinned outcomes.
+- **Services (`/branding`, `/tech`, `/automation`, `/marketing`), About (`/about`), Contact (`/contact-us`), Privacy (`/privacy-terms`):** Full responsive pages with GSAP scroll choreography.
+- **Custom 404 (`*`):** On-brand dark-forest 404 page showing the missed route, illustration, rolling *Back to home* CTA, quick navigation chips, and direct *Let's Talk* contact trigger.
 
 ---
 
@@ -71,25 +80,37 @@ For active development with hot-reload:
 ```bash
 npm run dev
 ```
-- Website: `http://localhost:5173/`
-- Dashboard: `http://localhost:5173/dashboard/` (password-free on localhost when `STUDIO_PASSWORD` is not set)
+- **Website:** `http://localhost:5173/`
+- **Dashboard:** `http://localhost:5173/dashboard/`
 
 ---
 
-## Verify Everything Works
+## Hosting Online (Production Setup)
 
-To run the full end-to-end browser test suite (public pages, animations, contact form, and Site Studio dashboard):
+Host on any platform supporting **Node.js 22.13+** (Railway, Render, Fly.io, DigitalOcean, or a VPS).
+
+- **Build command:** `npm install && npm run build`
+- **Start command:** `npm start`
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `STUDIO_PASSWORD` | **Yes** | 6-digit numeric password to sign in to `/dashboard/`. |
+| `HOST` | **Yes** (most hosts) | Set to `0.0.0.0` so the server accepts external traffic. |
+| `PORT` | Auto / Optional | Server port (defaults to `4173`). |
+| `STUDIO_DATA_DIR` | **Recommended** | Path to a persistent volume (e.g., `/data/studio`). Defaults to `.studio-data/`. |
+| `WEB3FORMS_ACCESS_KEY` | Optional | Web3Forms key for email forwarding of contact enquiries. |
+
+---
+
+## Verify & Export
+
+Run the production build and Playwright end-to-end tests:
 ```bash
 npx playwright install chromium
 npm test
 ```
 
----
-
-## Export as Client-Ready ZIPs
-
-To package the built site and dashboard into clean, zero-dependency ZIP files (with no local data or `.env` files):
+Package clean client-ready ZIPs (`Bombay-Bug-Website.zip` and `Bombay-Bug-Dashboard.zip` in `release/`):
 ```bash
 npm run package:release
 ```
-This outputs `Bombay-Bug-Website.zip` and `Bombay-Bug-Dashboard.zip` in `release/`.

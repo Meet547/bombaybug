@@ -68,12 +68,12 @@ function applySettings(settings) {
   const nextFonts = settings.fonts ?? {}
   const nextContent = settings.content ?? {}
   const nextProjects = Array.isArray(settings.projects) ? settings.projects : []
+  const rootStyle = document.documentElement.style
+  let notify = false
   if (changed(projects, nextProjects)) {
     projects = nextProjects
     notify = true
   }
-  const rootStyle = document.documentElement.style
-  let notify = false
 
   if (changed(images, nextImages)) {
     for (const key of Object.keys(images)) {
@@ -157,7 +157,7 @@ export function watchSiteSettings() {
 }
 
 export function imageReplacement(src, settings, slot) {
-  if (slot && settings?.[slot]) return settings[slot]
+  if (slot) return settings?.[slot]
   return src ? settings[mediaKey(src)] : undefined
 }
 

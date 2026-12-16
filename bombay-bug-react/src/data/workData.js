@@ -80,7 +80,42 @@ export const WORK_PROJECTS = [
     "srcset": "/wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w160.webp 160w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w200.webp 200w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w250.webp 250w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w320.webp 320w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w400.webp 400w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w500.webp 500w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w640.webp 640w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w800.webp 800w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w1000.webp 1000w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.w1250.webp 1250w, /wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.webp 1442w",
     "sizes": "(max-width: 767px) 234vw, (max-width: 991px) 99vw, (max-width: 1279px) 92vw, (max-width: 1439px) 93vw, (max-width: 1919px) 90vw, 68vw",
     "rive": null,
-    "externalHref": "https://www.lentoagency.com/work/cebado"
+    "externalHref": "https://www.lentoagency.com/work/cebado",
+    "headline": "brewing | steady energy",
+    "ask": "Create a brand name and visual identity for a ready-to-drink yerba mate beverage entering the Argentine market — one that feels authentic to yerba mate culture, avoids typical energy drink clichés, and appeals to a modern audience.",
+    "processSteps": [
+      { "title": "research & naming" },
+      { "title": "visual identity & art direction" },
+      { "title": "brand guidelines & applications" },
+      { "title": "packaging design" }
+    ],
+    "gallery": [
+      { "src": "/wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.webp", "alt": "Cebado brand showcase" },
+      { "src": "/wf/media/6811ec376fdf3c4be1dddf9f_cb66c23dd899135c55d5e16eddabff0ebfa4d5cd.webp", "alt": "Cebado brand detail" },
+      { "src": "/wf/media/6811ecf500b93ac7fdbb8e2b_12.webp", "alt": "Cebado outdoor application" },
+      { "src": "/wf/media/6811f5a1196e10e5440c3b23_11.webp", "alt": "Cebado packaging showcase" }
+    ],
+    "outcomes": [
+      {
+        "title": "visual identity",
+        "deliverables": ["Logo system & Applications", "Brand colours", "Typography system", "Brand Isotype", "Custom Patterns"],
+        "image": { "src": "/wf/media/6abcf99950a1285e0a63a497_Hero-Image.jpg.webp", "alt": "Cebado visual identity" }
+      },
+      {
+        "title": "brand application & guidelines",
+        "deliverables": ["Logo System Applications", "Typography hierarchy & pairing rules", "Colour system with Pantone & RGB specifications", "Pattern application across formats"],
+        "image": { "src": "/wf/media/6811ecf500b93ac7fdbb8e2b_12.webp", "alt": "Cebado brand application" }
+      },
+      {
+        "title": "packaging design",
+        "deliverables": ["Can label design options", "Color optimization for printing", "Colour system per variant", "Dieline handoff to packaging specialist"],
+        "image": { "src": "/wf/media/6811f5a1196e10e5440c3b23_11.webp", "alt": "Cebado packaging design" }
+      }
+    ],
+    "results": "Cebado enters the Argentine drinks market as a natural energy brew that stands apart from artificial energy drinks and traditional mate — with an identity rooted in tradition and built for contemporary culture.",
+    "testimonialQuote": "Working with the team was such a positive experience. From the very beginning, they truly understood what we were trying to build with Cebado, and brought our ideas to life with creativity, clarity, and deep care for the craft.",
+    "testimonialAuthor": "Melisa Nivayuolo,",
+    "testimonialRole": "Co-founder, Cebado"
   },
   {
     "id": 4,

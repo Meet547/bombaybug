@@ -1,35 +1,90 @@
+import { useRef } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useSite } from '../context/SiteContext'
 import { SiteImage } from '../studio/siteSettings'
-import { Link } from 'react-router-dom'
+import '../styles/not-found.css'
 
 export default function NotFound() {
+  const { pathname } = useLocation()
+  const { openContact } = useSite()
+  const sectionRef = useRef(null)
+
+  function handlePointerMove(event) {
+    if (event.pointerType === 'touch') return
+    const el = sectionRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const x = ((event.clientX - rect.left) / rect.width) * 100
+    const y = ((event.clientY - rect.top) / rect.height) * 100
+    el.style.setProperty('--nf-x', `${x.toFixed(1)}%`)
+    el.style.setProperty('--nf-y', `${y.toFixed(1)}%`)
+  }
+
   return (
     <section
-      style={{
-        minHeight: '85svh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '120px 24px 80px',
-        background: '#FFFBF5',
-        color: '#092929',
-        textAlign: 'center',
-      }}
+      ref={sectionRef}
+      className="bb-notfound dark-menu"
+      aria-labelledby="bb-notfound-title"
+      onPointerMove={handlePointerMove}
     >
-      <div style={{ maxWidth: 640 }}>
-        <SiteImage
-          src="/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/404-Error-800.webp"
-          alt="Page not found"
-          style={{ width: 'min(420px, 100%)', borderRadius: 20, margin: '0 auto 28px', display: 'block' }}
+      <svg className="bb-notfound__ribbon" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="bb-nf-gradient">
+            <stop offset="0" stopColor="#F58369" />
+            <stop offset="0.35" stopColor="#046353" />
+            <stop offset="0.72" stopColor="#14BC7E" />
+            <stop offset="1" stopColor="#C7D993" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M -40 640 C 260 640 310 420 560 420 C 780 420 790 710 1020 710 C 1250 710 1280 340 1640 340"
+          fill="none"
+          stroke="url(#bb-nf-gradient)"
+          strokeWidth="26"
+          strokeLinecap="round"
         />
-        <h1 className="h2-title green" style={{ fontSize: 'clamp(2rem, 5vw, 3.6rem)', marginBottom: 14 }}>
-          wrong turn, good taste.
+      </svg>
+
+      <div className="bb-notfound__watermark" aria-hidden="true">404</div>
+
+      <div className="bb-notfound__inner">
+        <div className="bb-notfound__pill">
+          <span className="bb-notfound__dot" aria-hidden="true" />
+          <span>404 · {pathname}</span>
+        </div>
+
+        <div className="bb-notfound__art">
+          <SiteImage
+            src="/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/404-Error-800.webp"
+            alt="Page not found illustration"
+          />
+        </div>
+
+        <h1 id="bb-notfound-title" className="bb-notfound__title">
+          wrong turn, <span className="bb-notfound__accent">good taste.</span>
         </h1>
-        <p style={{ fontSize: '1.05rem', opacity: 0.78, marginBottom: 28 }}>
-          The page you’re looking for doesn’t exist — let’s get you back to Shaping the Vibe.
+
+        <p className="bb-notfound__copy">
+          This corner of the internet doesn’t exist yet. Let’s get you back to Shaping the Vibe.
         </p>
-        <Link to="/" className="bb-cta-btn" style={{ textDecoration: 'none' }}>
-          Back to home →
-        </Link>
+
+        <div className="bb-notfound__actions">
+          <Link to="/" className="bb-cta-btn" style={{ textDecoration: 'none' }}>
+            <span className="bb-roll">
+              <span className="bb-roll-a">back to home →</span>
+              <span className="bb-roll-b" aria-hidden="true">back to home →</span>
+            </span>
+          </Link>
+        </div>
+
+        <nav className="bb-notfound__links" aria-label="Helpful destinations">
+          <Link to="/work" className="bb-notfound__chip">Our Work</Link>
+          <Link to="/about" className="bb-notfound__chip">About</Link>
+          <Link to="/branding" className="bb-notfound__chip">Branding</Link>
+          <button type="button" className="bb-notfound__chip" onClick={openContact}>
+            Let’s Talk
+          </button>
+        </nav>
       </div>
     </section>
   )

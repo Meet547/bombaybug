@@ -7,6 +7,15 @@ const pageNames = {
   '/contact-us': 'Contact', '/privacy-terms': 'Privacy & Terms',
 }
 
+function pageLabel(path) {
+  if (pageNames[path]) return pageNames[path]
+  if (path.startsWith('/work/')) {
+    const slug = path.slice('/work/'.length).replace(/-/g, ' ')
+    return `Work · ${slug.replace(/\b\w/g, ch => ch.toUpperCase())}`
+  }
+  return path
+}
+
 function TrafficChart({ daily, total }) {
   const today = daily.at(-1)?.day
   const peak = Math.max(4, ...daily.map(item => item.views))
@@ -86,7 +95,7 @@ export default function Overview({ data, days, onDays, onOpen, onRefresh }) {
         <article className="panel top-pages">
           <div className="panel-heading"><div><h2>Top pages</h2><p>Most viewed in this period.</p></div></div>
           {pages.length ? <ol className="ranked-pages">{pages.map(({ path, views: count }) => (
-            <li key={path}><div><a href={path} target="_blank" rel="noreferrer">{pageNames[path]}</a><span>{number(count)}</span></div><div className="rank-track"><div style={{ width: `${100 * count / pages[0].views}%` }} /></div></li>
+            <li key={path}><div><a href={path} target="_blank" rel="noreferrer">{pageLabel(path)}</a><span>{number(count)}</span></div><div className="rank-track"><div style={{ width: `${100 * count / pages[0].views}%` }} /></div></li>
           ))}</ol> : <EmptyState icon={MousePointer2} title="No page activity yet" />}
         </article>
       </section>

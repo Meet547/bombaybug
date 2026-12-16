@@ -1,14 +1,20 @@
 import { useEffect, useId, useState } from 'react'
 import { FolderOpen, Plus, Upload, X } from 'lucide-react'
 import { WORK_CATEGORIES, WORK_INDUSTRIES, WORK_PROJECTS } from '../bombay-bug-react/src/data/workData'
-import { MAX_PROJECT_GALLERY, PROJECT_LIMITS, projectProblem } from '../bombay-bug-react/src/studio/projects'
+import { MAX_PROJECT_GALLERY, MAX_PROJECT_OUTCOMES, MAX_PROJECT_PROCESS, PROJECT_LIMITS, projectProblem, projectSlug, withProjectTemplate } from '../bombay-bug-react/src/studio/projects'
 import { api, dateLabel, jsonBody } from './api'
 import Dialog from './Dialog'
 import { EmptyState } from './Overview'
 import { uploadMime, usePreview, validateProjectImage } from './uploads'
 
 const accept = 'image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm'
-const blank = { title: '', desc: '', details: '', industry: '', categories: [], externalHref: '', cover: null, gallery: [] }
+const blank = {
+  title: '', headline: '', desc: '', details: '', ask: '',
+  processSteps: [{ title: '' }, { title: '' }, { title: '' }, { title: '' }],
+  outcomes: [],
+  results: '', testimonialQuote: '', testimonialAuthor: '', testimonialRole: '',
+  industry: '', categories: [], externalHref: '', cover: null, gallery: [],
+}
 
 export default function Projects({ onPublish }) {
   const [projects, setProjects] = useState(null)
@@ -61,6 +67,24 @@ export default function Projects({ onPublish }) {
     onPublish(project.published ? 'Project published on Work.' : 'Project unpublished.')
   }
 
+  const overriddenSlugs = new Set((projects || []).map(p => projectSlug(p)))
+  const visibleSamples = !hideSamples
+    ? WORK_PROJECTS.filter(p => !hiddenIds.includes(p.id) && !overriddenSlugs.has(projectSlug(p)))
+    : []
+
+  function editSample(sample) {
+    const templated = withProjectTemplate(sample)
+    setEditor({
+      ...templated,
+      id: crypto.randomUUID(),
+      slug: projectSlug(sample),
+      coverAlt: sample.title || '',
+      revision: 0,
+      published: false,
+      isSampleTemplate: true,
+    })
+  }
+
   return <>
     <div className="page-heading">
       <div><h1>Projects</h1><p>Publish and manage projects on the Work page.</p></div>
@@ -85,11 +109,11 @@ export default function Projects({ onPublish }) {
         <button className="button secondary" aria-label={`Edit ${project.title}`} onClick={() => setEditor(project)}>Edit</button>
       </article>
     ))}</div>
-    {!hideSamples && WORK_PROJECTS.filter(p => !hiddenIds.includes(p.id)).length > 0 && (
+    {visibleSamples.length > 0 && (
       <div style={{ marginTop: 32 }}>
         <h3 style={{ marginBottom: 12 }}>Existing Sample Projects</h3>
         <div className="content-list">
-          {WORK_PROJECTS.filter(p => !hiddenIds.includes(p.id)).map(sample => (
+          {visibleSamples.map(sample => (
             <article key={sample.id} className="panel project-row">
               <img src={sample.img} alt="" loading="lazy" />
               <div>
@@ -97,7 +121,10 @@ export default function Projects({ onPublish }) {
                 <h2>{sample.title}</h2>
                 <p className="content-caption">{sample.desc}</p>
               </div>
-              <button className="button danger" type="button" onClick={() => removeSample(sample.id)}>Delete</button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="button secondary" type="button" onClick={() => editSample(sample)}>Edit</button>
+                <button className="button danger" type="button" onClick={() => removeSample(sample.id)}>Delete</button>
+              </div>
             </article>
           ))}
         </div>
@@ -120,9 +147,30 @@ function Photo({ image, label, onAlt, onRemove, disabled }) {
 }
 
 function ProjectEditor({ project, onSave, onClose }) {
-  const existing = Boolean(project.revision)
+  const existing = Boolean(project.revision) || Boolean(project.isSampleTemplate)
   const [draft, setDraft] = useState(() => existing
-    ? { ...project, cover: { src: project.img, alt: project.coverAlt }, gallery: project.gallery.map(image => ({ ...image, key: crypto.randomUUID() })) }
+    ? {
+        ...blank,
+        ...project,
+        slug: project.slug || '',
+        headline: project.headline || '',
+        ask: project.ask || project.details || '',
+        processSteps: Array.isArray(project.processSteps) && project.processSteps.length ? project.processSteps : blank.processSteps,
+        outcomes: Array.isArray(project.outcomes)
+          ? project.outcomes.map(item => ({
+              title: item.title || '',
+              deliverablesText: Array.isArray(item.deliverables) ? item.deliverables.join(', ') : '',
+              image: item.image ? { ...item.image, key: crypto.randomUUID() } : null,
+              key: crypto.randomUUID(),
+            }))
+          : [],
+        results: project.results || '',
+        testimonialQuote: project.testimonialQuote || '',
+        testimonialAuthor: project.testimonialAuthor || '',
+        testimonialRole: project.testimonialRole || '',
+        cover: { src: project.img, alt: project.coverAlt || '' },
+        gallery: (project.gallery || []).map(image => ({ ...image, key: crypto.randomUUID() })),
+      }
     : blank)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -172,8 +220,17 @@ function ProjectEditor({ project, onSave, onClose }) {
         }
         const cover = attach(draft.cover, 'cover')
         const gallery = draft.gallery.map((image, index) => attach(image, `gallery-${index}`))
+        const processSteps = (draft.processSteps || []).map(step => ({ title: String(step?.title || '').trim() })).filter(step => step.title)
+        const outcomes = (draft.outcomes || []).map((item, index) => ({
+          title: String(item?.title || '').trim(),
+          deliverables: String(item?.deliverablesText || '').split(',').map(v => v.trim()).filter(Boolean),
+          image: item?.image ? attach(item.image, `outcome-${index}`) : null,
+        })).filter(item => item.title || item.image || item.deliverables.length)
         form.append('project', JSON.stringify({
-          revision, cover, gallery, title: draft.title, desc: draft.desc, details: draft.details,
+          revision, cover, gallery, slug: draft.slug || '', title: draft.title, headline: draft.headline, desc: draft.desc,
+          details: draft.ask || draft.details, ask: draft.ask, processSteps, outcomes,
+          results: draft.results, testimonialQuote: draft.testimonialQuote,
+          testimonialAuthor: draft.testimonialAuthor, testimonialRole: draft.testimonialRole,
           industry: draft.industry, categories: draft.categories, externalHref: draft.externalHref,
         }))
         request = { method: 'PUT', body: form }
@@ -204,16 +261,57 @@ function ProjectEditor({ project, onSave, onClose }) {
     }))
   }
 
+  function changeProcessStep(index, title) {
+    setDraft(previous => ({
+      ...previous,
+      processSteps: previous.processSteps.map((step, i) => i === index ? { ...step, title } : step),
+    }))
+  }
+
+  function addOutcome() {
+    if (draft.outcomes.length >= MAX_PROJECT_OUTCOMES) return
+    setDraft(previous => ({
+      ...previous,
+      outcomes: [...previous.outcomes, { key: crypto.randomUUID(), title: '', deliverablesText: '', image: null }],
+    }))
+  }
+
+  function updateOutcome(key, patch) {
+    setDraft(previous => ({
+      ...previous,
+      outcomes: previous.outcomes.map(item => item.key === key ? { ...item, ...patch } : item),
+    }))
+  }
+
+  async function chooseOutcomeImage(event, key) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    setError('')
+    setChecking(true)
+    try {
+      await validateProjectImage(file)
+      updateOutcome(key, { image: { file, alt: '', key: crypto.randomUUID() } })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setChecking(false)
+    }
+  }
+
   return <Dialog title={existing ? 'Edit project' : 'Add project'} onClose={onClose} busy={locked}>
     <form className="project-form" onSubmit={event => { event.preventDefault(); void save() }}>
       <div className="field-label"><label htmlFor={id + '-title'}>Project name</label>
         <input id={id + '-title'} required maxLength={PROJECT_LIMITS.title} value={draft.title} onChange={event => update('title', event.target.value)} disabled={locked} />
       </div>
-      <div className="field-label"><label htmlFor={id + '-desc'}>Work card description</label>
+      <div className="field-label"><label htmlFor={id + '-headline'}>Case study hero headline (use | to split italic accent)</label>
+        <input id={id + '-headline'} maxLength={PROJECT_LIMITS.headline} placeholder="e.g. brewing | steady energy" value={draft.headline} onChange={event => update('headline', event.target.value)} disabled={locked} />
+      </div>
+      <div className="field-label"><label htmlFor={id + '-desc'}>Subtitle / Work card description</label>
         <textarea id={id + '-desc'} required rows={2} maxLength={PROJECT_LIMITS.desc} value={draft.desc} onChange={event => update('desc', event.target.value)} disabled={locked} />
       </div>
-      <div className="field-label"><label htmlFor={id + '-details'}>Full case study (optional)</label>
-        <textarea id={id + '-details'} rows={4} maxLength={PROJECT_LIMITS.details} value={draft.details} onChange={event => update('details', event.target.value)} disabled={locked} />
+      <div className="field-label"><label htmlFor={id + '-ask'}>The Ask (optional)</label>
+        <textarea id={id + '-ask'} rows={3} maxLength={PROJECT_LIMITS.ask} placeholder="Describe the client challenge and brief…" value={draft.ask} onChange={event => update('ask', event.target.value)} disabled={locked} />
       </div>
       <div className="field-label"><label htmlFor={id + '-industry'}>Industry (choose or type custom)</label>
         <input
@@ -281,6 +379,63 @@ function ProjectEditor({ project, onSave, onClose }) {
         </label>
         {draft.gallery.map((image, index) => <Photo key={image.key} image={image} label={`Gallery image ${index + 1}`} disabled={locked}
           onAlt={alt => changeGallery(image.key, alt)} onRemove={() => changeGallery(image.key)} />)}
+      </fieldset>
+
+      <fieldset className="project-assets" disabled={locked}>
+        <legend>Creative process steps (optional)</legend>
+        {draft.processSteps.map((step, index) => (
+          <div className="field-label" key={index}>
+            <label htmlFor={`${id}-step-${index}`}>Step {String(index + 1).padStart(2, '0')}</label>
+            <input id={`${id}-step-${index}`} maxLength={120} placeholder="e.g. research & naming" value={step.title} onChange={event => changeProcessStep(index, event.target.value)} disabled={locked} />
+          </div>
+        ))}
+        {draft.processSteps.length < MAX_PROJECT_PROCESS && (
+          <button type="button" className="button secondary" onClick={() => setDraft(prev => ({ ...prev, processSteps: [...prev.processSteps, { title: '' }] }))}>
+            <Plus size={15} /> Add process step
+          </button>
+        )}
+      </fieldset>
+
+      <fieldset className="project-assets" disabled={locked}>
+        <legend>Project outcomes (optional, up to {MAX_PROJECT_OUTCOMES} slides)</legend>
+        {draft.outcomes.map((item, index) => (
+          <div key={item.key} style={{ border: '1px solid rgba(0,0,0,0.1)', borderRadius: 8, padding: 12, display: 'grid', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong>Outcome {String(index + 1).padStart(2, '0')}</strong>
+              <button type="button" className="icon-button" aria-label={`Remove outcome ${index + 1}`} onClick={() => setDraft(prev => ({ ...prev, outcomes: prev.outcomes.filter(o => o.key !== item.key) }))}><X size={16} /></button>
+            </div>
+            <div className="field-label"><label>Category title</label>
+              <input maxLength={120} placeholder="e.g. visual identity" value={item.title} onChange={event => updateOutcome(item.key, { title: event.target.value })} />
+            </div>
+            <div className="field-label"><label>Deliverables (comma-separated)</label>
+              <input placeholder="e.g. Logo system, Brand colours, Typography" value={item.deliverablesText} onChange={event => updateOutcome(item.key, { deliverablesText: event.target.value })} />
+            </div>
+            <label className="upload-control"><Upload size={16} /><span><strong>{item.image ? 'Replace outcome image' : 'Choose outcome image'}</strong></span>
+              <input type="file" accept={accept} onChange={event => chooseOutcomeImage(event, item.key)} />
+            </label>
+            {item.image && <Photo image={item.image} label={`Outcome ${index + 1} image`} disabled={locked} onAlt={alt => updateOutcome(item.key, { image: { ...item.image, alt } })} />}
+          </div>
+        ))}
+        {draft.outcomes.length < MAX_PROJECT_OUTCOMES && (
+          <button type="button" className="button secondary" onClick={addOutcome}><Plus size={15} /> Add outcome slide</button>
+        )}
+      </fieldset>
+
+      <div className="field-label"><label htmlFor={id + '-results'}>The Results (optional)</label>
+        <textarea id={id + '-results'} rows={3} maxLength={PROJECT_LIMITS.results} placeholder="Summarize the impact and launch outcome…" value={draft.results} onChange={event => update('results', event.target.value)} disabled={locked} />
+      </div>
+
+      <fieldset className="project-assets" disabled={locked}>
+        <legend>Client feedback (optional)</legend>
+        <div className="field-label"><label htmlFor={id + '-quote'}>Testimonial quote</label>
+          <textarea id={id + '-quote'} rows={3} maxLength={PROJECT_LIMITS.testimonialQuote} value={draft.testimonialQuote} onChange={event => update('testimonialQuote', event.target.value)} />
+        </div>
+        <div className="field-label"><label htmlFor={id + '-author'}>Client name</label>
+          <input id={id + '-author'} maxLength={PROJECT_LIMITS.testimonialAuthor} placeholder="e.g. Melisa Nivayuolo," value={draft.testimonialAuthor} onChange={event => update('testimonialAuthor', event.target.value)} />
+        </div>
+        <div className="field-label"><label htmlFor={id + '-role'}>Client role & company</label>
+          <input id={id + '-role'} maxLength={PROJECT_LIMITS.testimonialRole} placeholder="e.g. Co-founder, Cebado" value={draft.testimonialRole} onChange={event => update('testimonialRole', event.target.value)} />
+        </div>
       </fieldset>
 
       {checking && <p className="loading" role="status">Checking images…</p>}

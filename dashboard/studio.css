@@ -227,6 +227,10 @@ select, .field-label input { min-height: 39px; border-radius: 9px; background: w
 .content-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 15px 18px; }
 .content-item h2 { margin: 4px 0; font-size: 1rem; }
 .content-item p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+.project-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 18px; }
+.project-row img { width: 96px; height: 68px; object-fit: cover; border-radius: 10px; background: #eef2ee; }
+.project-row h2 { margin: 4px 0; font-size: 1rem; }
+.project-row p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
 .content-caption, .content-help { font-size: .83rem; color: #506354; }
 .content-caption small { display: inline-block; margin-inline-start: 8px; color: #27633d; }
 .content-page-link { display: inline-flex; gap: 4px; align-items: center; margin-inline-start: 6px; }
