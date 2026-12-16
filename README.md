@@ -76,6 +76,16 @@ npm run dev
 
 ---
 
+## Verify Everything Works
+
+To run the full end-to-end browser test suite (public pages, animations, contact form, and Site Studio dashboard):
+```bash
+npx playwright install chromium
+npm test
+```
+
+---
+
 ## Export as Client-Ready ZIPs
 
 To package the built site and dashboard into clean, zero-dependency ZIP files (with no local data or `.env` files):
