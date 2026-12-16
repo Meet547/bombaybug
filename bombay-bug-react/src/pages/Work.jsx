@@ -16,6 +16,13 @@ export default function Work() {
   const imageSettings = useImageSettings()
   const studioProjects = useProjectSettings()
   const hideSamples = content['work.hideSampleProjects'] === 'true'
+  const hiddenIds = useMemo(() => {
+    try { return JSON.parse(content['work.hiddenSampleIds'] || '[]') } catch { return [] }
+  }, [content])
+  const visibleSamples = useMemo(
+    () => (hideSamples ? [] : WORK_PROJECTS.filter((p) => !hiddenIds.includes(p.id))),
+    [hideSamples, hiddenIds]
+  )
 
   const [openDropdown, setOpenDropdown] = useState(null) // 'industry' | 'service' | null
   const [hoveredId, setHoveredId] = useState(null)
@@ -27,20 +34,17 @@ export default function Work() {
   const selectedService = searchParams.get('service') || ''
 
   const industries = useMemo(() => {
-    const base = hideSamples ? [] : WORK_INDUSTRIES
     const custom = studioProjects.map(p => p.industry).filter(Boolean)
-    return Array.from(new Set([...base, ...custom]))
-  }, [studioProjects, hideSamples])
+    return Array.from(new Set([...visibleSamples.map(p => p.industry).filter(Boolean), ...custom]))
+  }, [studioProjects, visibleSamples])
 
   const categories = useMemo(() => {
-    const base = hideSamples ? [] : WORK_CATEGORIES
     const custom = studioProjects.flatMap(p => p.categories || []).filter(Boolean)
-    return Array.from(new Set([...base, ...custom]))
-  }, [studioProjects, hideSamples])
+    return Array.from(new Set([...visibleSamples.flatMap(p => p.categories || []).filter(Boolean), ...custom]))
+  }, [studioProjects, visibleSamples])
 
   const filteredProjects = useMemo(() => {
-    const base = hideSamples ? [] : WORK_PROJECTS
-    const all = [...studioProjects, ...base]
+    const all = [...studioProjects, ...visibleSamples]
     return all.filter((project) => {
       const matchInd =
         !selectedIndustry ||

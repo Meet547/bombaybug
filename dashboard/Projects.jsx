@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { FolderOpen, Plus, Upload, X } from 'lucide-react'
-import { WORK_CATEGORIES, WORK_INDUSTRIES } from '../bombay-bug-react/src/data/workData'
+import { WORK_CATEGORIES, WORK_INDUSTRIES, WORK_PROJECTS } from '../bombay-bug-react/src/data/workData'
 import { MAX_PROJECT_GALLERY, PROJECT_LIMITS, projectProblem } from '../bombay-bug-react/src/studio/projects'
 import { api, dateLabel, jsonBody } from './api'
 import Dialog from './Dialog'
@@ -16,12 +16,22 @@ export default function Projects({ onPublish }) {
   const [editor, setEditor] = useState(null)
   const [reload, setReload] = useState(0)
   const [hideSamples, setHideSamples] = useState(false)
+  const [hiddenIds, setHiddenIds] = useState([])
 
   useEffect(() => {
     api('/api/site/settings').then(data => {
       setHideSamples(data?.content?.['work.hideSampleProjects'] === 'true')
+      try { setHiddenIds(JSON.parse(data?.content?.['work.hiddenSampleIds'] || '[]')) } catch { setHiddenIds([]) }
     }).catch(() => {})
   }, [])
+
+  function removeSample(sampleId) {
+    const next = Array.from(new Set([...hiddenIds, sampleId]))
+    setHiddenIds(next)
+    api('/api/studio/content/' + encodeURIComponent('work.hiddenSampleIds'), jsonBody('PUT', { value: JSON.stringify(next) }))
+      .then(() => onPublish?.('Sample project removed.'))
+      .catch(err => setError(err.message))
+  }
 
   function toggleSamples() {
     const next = !hideSamples
@@ -75,6 +85,24 @@ export default function Projects({ onPublish }) {
         <button className="button secondary" aria-label={`Edit ${project.title}`} onClick={() => setEditor(project)}>Edit</button>
       </article>
     ))}</div>
+    {!hideSamples && WORK_PROJECTS.filter(p => !hiddenIds.includes(p.id)).length > 0 && (
+      <div style={{ marginTop: 32 }}>
+        <h3 style={{ marginBottom: 12 }}>Existing Sample Projects</h3>
+        <div className="content-list">
+          {WORK_PROJECTS.filter(p => !hiddenIds.includes(p.id)).map(sample => (
+            <article key={sample.id} className="panel project-row">
+              <img src={sample.img} alt="" loading="lazy" />
+              <div>
+                <span className="content-caption">{sample.industry} · Built-in sample</span>
+                <h2>{sample.title}</h2>
+                <p className="content-caption">{sample.desc}</p>
+              </div>
+              <button className="button danger" type="button" onClick={() => removeSample(sample.id)}>Delete</button>
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
     {editor && <ProjectEditor key={editor.id} project={editor} onSave={save} onClose={() => setEditor(null)} />}
   </>
 }

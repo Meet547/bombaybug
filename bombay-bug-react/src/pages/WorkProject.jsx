@@ -48,11 +48,14 @@ export default function WorkProject() {
   const studioProjects = useProjectSettings()
   const content = useContentSettings()
   const hideSamples = content['work.hideSampleProjects'] === 'true'
+  const hiddenIds = useMemo(() => {
+    try { return JSON.parse(content['work.hiddenSampleIds'] || '[]') } catch { return [] }
+  }, [content])
 
   const allProjects = useMemo(() => {
-    const base = hideSamples ? [] : WORK_PROJECTS
+    const base = hideSamples ? [] : WORK_PROJECTS.filter((p) => !hiddenIds.includes(p.id))
     return [...studioProjects, ...base]
-  }, [studioProjects, hideSamples])
+  }, [studioProjects, hideSamples, hiddenIds])
 
   const projectIndex = useMemo(
     () => allProjects.findIndex((p) => projectSlug(p) === slug || p.id === slug),
