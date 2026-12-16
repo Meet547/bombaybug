@@ -1,5 +1,6 @@
 export const PAGE_MEDIA = [
-  ["About", "/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/Bombaytimes-1600.jpg", "Bombay Times newspaper"],
+  ["About", "/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/Bombaytimes-1600.jpg", "About hero newspaper", "about-hero-bombay-times"],
+  ["About", "/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/Bombaytimes-1600.jpg", "About collage newspaper", "about-collage-1"],
   ["About", "/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/Bombaytab-1600.webp", "Bombay tablet design"],
   ["About", "/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/LagarSS-500.webp", null],
   ["About", "/cdn.prod.website-files.com/60a52512cb5c200dd19c9cc1/AyushPalkarCC-1600.webp", null],
